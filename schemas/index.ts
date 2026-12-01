@@ -1,4 +1,5 @@
 import review from './reviews'
+import siteSettings from './siteSettings'
 import user from './user'
 
-export const schemaTypes = [user, review]
+export const schemaTypes = [siteSettings, user, review]
