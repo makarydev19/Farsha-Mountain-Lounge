@@ -57,7 +57,7 @@ export default function Hero({ locale, notice }: { locale: Locale; notice?: stri
             <span className='mark mark-wordmark w-full drop-shadow-[0_6px_22px_rgb(0_0_0/0.55)]' />
             <span
               dir='ltr'
-              className='mt-2 block text-center text-[clamp(0.95rem,4.2vw,1.45rem)] font-medium uppercase tracking-[0.42em] pl-[0.42em] [text-shadow:0_2px_14px_rgb(0_0_0/0.6)] lg:mt-3 lg:text-[1.6rem]'
+              className='mt-2 block whitespace-nowrap pl-[12.2%] text-left text-[clamp(0.85rem,3.7vw,1.3rem)] font-medium uppercase tracking-[0.34em] [text-shadow:0_2px_14px_rgb(0_0_0/0.6)] lg:mt-3 lg:text-[1.45rem]'
             >
               Mountain Lounge
             </span>
