@@ -51,11 +51,17 @@ export default function Hero({ locale, notice }: { locale: Locale; notice?: stri
             {t(brand.place, locale)}
           </p>
           <h1 className='sr-only'>{t(brand.name, locale)}</h1>
-          <span
-            data-hero-item
-            aria-hidden
-            className='mark mark-plaque w-[min(78vw,26rem)] drop-shadow-[0_6px_18px_rgb(0_0_0/0.45)] lg:w-[30rem]'
-          />
+          {/* Frameless lockup: the hand-lettered wordmark floats over the video, with
+              "MOUNTAIN LOUNGE" set as a wide-tracked line underneath. */}
+          <div data-hero-item aria-hidden className='w-[min(74vw,24rem)] text-cream lg:w-[28rem]'>
+            <span className='mark mark-wordmark w-full drop-shadow-[0_6px_22px_rgb(0_0_0/0.55)]' />
+            <span
+              dir='ltr'
+              className='mt-2 block text-center text-[clamp(0.95rem,4.2vw,1.45rem)] font-medium uppercase tracking-[0.42em] pl-[0.42em] [text-shadow:0_2px_14px_rgb(0_0_0/0.6)] lg:mt-3 lg:text-[1.6rem]'
+            >
+              Mountain Lounge
+            </span>
+          </div>
           <p data-hero-item className='ruqaa mt-5 block w-fit text-[2.4rem] leading-tight text-amber sm:text-5xl' lang='ar' dir='rtl'>
             {brand.slogan}
           </p>
