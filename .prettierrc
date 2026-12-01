@@ -6,6 +6,5 @@
   "trailingComma": "none",
   "semi": false,
   "proseWrap": "always",
-  "printWidth": 80,
-  "plugins": ["prettier-plugin-tailwindcss"]
+  "printWidth": 80
 }
