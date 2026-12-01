@@ -16,9 +16,11 @@ export default function Story({ locale }: { locale: Locale }) {
           <span data-split className='ruqaa text-accent-ink block w-fit text-[3.4rem] leading-[1.35] sm:text-[6rem] lg:text-[8.5rem]' lang='ar' dir='rtl'>
             {brand.slogan}
           </span>
-          <span data-reveal='up' className='display mt-2 block w-fit text-3xl sm:text-5xl' lang='en' dir='ltr'>
-            {brand.sloganEn}
-          </span>
+          {locale === 'en' && (
+            <span data-reveal='up' className='display mt-2 block w-fit text-3xl sm:text-5xl'>
+              {brand.sloganEn}
+            </span>
+          )}
         </h2>
 
         <div className='mt-16 lg:mt-24'>

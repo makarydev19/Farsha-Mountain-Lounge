@@ -132,6 +132,14 @@ export default function MotionRoot() {
               const rtl = document.documentElement.dir === 'rtl'
               const distance = () => Math.max(0, track.scrollWidth - window.innerWidth)
               gsap.set(viewport, { overflow: 'visible' })
+              // Translated cards sit far off to the side, so native lazy-loading would start too late:
+              // start fetching the whole walk a screen before the section arrives.
+              ScrollTrigger.create({
+                trigger: section,
+                start: 'top bottom+=900',
+                once: true,
+                onEnter: () => track.querySelectorAll('img').forEach(img => (img.loading = 'eager'))
+              })
               const st = {
                 trigger: section,
                 start: 'top top',
@@ -144,10 +152,12 @@ export default function MotionRoot() {
                 ease: 'none',
                 scrollTrigger: { ...st, pin, anticipatePin: 1 }
               })
+              gsap.fromTo(section, { backgroundColor: '#f3e9d7' }, { backgroundColor: '#140806', ease: 'none', scrollTrigger: st })
+              // Text flips from ink to cream in one step once the background is dark enough.
               gsap.fromTo(
                 section,
-                { backgroundColor: '#f3e9d7', color: '#2a1c14' },
-                { backgroundColor: '#140806', color: '#f6e7cf', ease: 'none', scrollTrigger: st }
+                { color: '#2a1c14' },
+                { color: '#f6e7cf', ease: (p: number) => (p < 0.45 ? 0 : 1), scrollTrigger: st }
               )
             }
           }
