@@ -54,10 +54,12 @@ export default function Hero({ locale, notice }: { locale: Locale; notice?: stri
           {/* Frameless lockup: the hand-lettered wordmark floats over the video, with
               "MOUNTAIN LOUNGE" set as a wide-tracked line underneath. */}
           <div data-hero-item aria-hidden className='w-[min(74vw,24rem)] text-cream lg:w-[28rem]'>
-            <span className='mark mark-wordmark w-full drop-shadow-[0_6px_22px_rgb(0_0_0/0.55)]' />
+            {/* The artwork has built-in side padding (12.2% left, 9.3% right). Pull it out so the
+                ink lines up with the eyebrow, slogan and headline (right edge in Arabic). */}
+            <span className='mark mark-wordmark -ml-[12.2%] w-full drop-shadow-[0_6px_22px_rgb(0_0_0/0.55)] rtl:-mr-[9.3%] rtl:ml-0' />
             <span
               dir='ltr'
-              className='mt-2 block whitespace-nowrap pl-[12.2%] text-left text-[clamp(0.85rem,3.7vw,1.3rem)] font-medium uppercase tracking-[0.34em] [text-shadow:0_2px_14px_rgb(0_0_0/0.6)] lg:mt-3 lg:text-[1.45rem]'
+              className='mt-2 block whitespace-nowrap text-left rtl:text-right text-[clamp(0.85rem,3.7vw,1.3rem)] font-medium uppercase tracking-[0.34em] [text-shadow:0_2px_14px_rgb(0_0_0/0.6)] lg:mt-3 lg:text-[1.45rem]'
             >
               Mountain Lounge
             </span>
