@@ -27,16 +27,22 @@ export async function loginUser(): Promise<string | null> {
   }
 }
 
-export type LoginSearchParams = Promise<Record<string, string | string[] | undefined>>
+export type LoginSearchParams = Promise<
+  Record<string, string | string[] | undefined>
+>
 
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
+const first = (v: string | string[] | undefined) =>
+  Array.isArray(v) ? v[0] : v
 
 /**
  * Turns a callbackUrl (relative, or absolute as next-auth sends it) into a same-origin path.
  * Anything else (other hosts, protocol-relative `//x`, `/\x`, non-http schemes, the login page
  * itself, API routes) returns null so the caller falls back to a safe default.
  */
-export function safeCallbackPath(raw: string | undefined | null, allowedHosts: string[]): string | null {
+export function safeCallbackPath(
+  raw: string | undefined | null,
+  allowedHosts: string[]
+): string | null {
   if (!raw || raw.length > 2048) return null
   let url: URL
   try {
@@ -48,12 +54,21 @@ export function safeCallbackPath(raw: string | undefined | null, allowedHosts: s
   const relative = url.host === 'farsha.local'
   if (relative) {
     // Reject protocol-relative and backslash tricks before URL normalised them away.
-    if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return null
+    if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\'))
+      return null
   } else if (!allowedHosts.includes(url.host)) {
     return null
   }
   const path = url.pathname
-  if (/^\/(ar\/)?login\/?$/.test(path) || path.startsWith('/api/') || path.startsWith('/studio')) return null
+  // Dot segments can normalise `/.//evil.com` into `//evil.com`: validate the output too.
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\'))
+    return null
+  if (
+    /^\/(ar\/)?login\/?$/.test(path) ||
+    path.startsWith('/api/') ||
+    path.startsWith('/studio')
+  )
+    return null
   return `${path}${url.search}${url.hash}`
 }
 
@@ -99,14 +114,21 @@ export type LoginState = {
  * next-auth's error redirects drop callbackUrl, so the next-auth callback-url cookie is the fallback.
  * Guests who came from the Arabic site are forwarded from /login to /ar/login with the query intact.
  */
-export async function resolveLogin(locale: Locale, searchParams: LoginSearchParams): Promise<LoginState> {
+export async function resolveLogin(
+  locale: Locale,
+  searchParams: LoginSearchParams
+): Promise<LoginState> {
   const params = await searchParams
   const hosts = await allowedHosts()
   const errorCode = first(params.error)
   let callback = safeCallbackPath(first(params.callbackUrl), hosts)
-  if (!callback) {
+  if (!callback && errorCode) {
+    // Only next-auth's error redirects need the cookie (they drop callbackUrl); a stale cookie
+    // must not steer a plain /login visit.
     const jar = await cookies()
-    const cookie = jar.get('__Secure-next-auth.callback-url')?.value ?? jar.get('next-auth.callback-url')?.value
+    const cookie =
+      jar.get('__Secure-next-auth.callback-url')?.value ??
+      jar.get('next-auth.callback-url')?.value
     callback = safeCallbackPath(cookie, hosts)
   }
 
@@ -121,7 +143,10 @@ export async function resolveLogin(locale: Locale, searchParams: LoginSearchPara
   return {
     callbackPath: callback ?? fallback,
     // Protected pages (/users/…) would only bounce a guest straight back here.
-    guestHref: callback && error !== 'required' && !callback.startsWith('/users') ? callback : fallback,
+    guestHref:
+      callback && error !== 'required' && !callback.startsWith('/users')
+        ? callback
+        : fallback,
     error
   }
 }

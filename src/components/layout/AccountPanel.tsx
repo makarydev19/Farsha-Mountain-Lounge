@@ -5,14 +5,24 @@ import { usePathname } from 'next/navigation'
 import { SessionProvider, useSession } from 'next-auth/react'
 import type { Locale } from '@/src/content/site'
 import { localePath, t, ui } from '@/src/content/site'
-import { SIGNED_IN_HINT, SignOutButton, setSignedInHint } from '../auth/AuthButtons'
+import {
+  SIGNED_IN_HINT,
+  SignOutButton,
+  setSignedInHint
+} from '../auth/AuthButtons'
 
 function LoginLink({ locale }: { locale: Locale }) {
   const pathname = usePathname()
   const loginPath = localePath(locale, '/login')
-  const back = pathname && !/\/login\/?$/.test(pathname) ? `?callbackUrl=${encodeURIComponent(pathname)}` : ''
+  const back =
+    pathname && !/\/login\/?$/.test(pathname)
+      ? `?callbackUrl=${encodeURIComponent(pathname)}`
+      : ''
   return (
-    <a href={`${loginPath}${back}`} className='text-sm underline-offset-4 opacity-80 hover:underline hover:opacity-100'>
+    <a
+      href={`${loginPath}${back}`}
+      className='text-sm underline-offset-4 opacity-80 hover:underline hover:opacity-100'
+    >
       {t(ui.account, locale)}
     </a>
   )
@@ -29,7 +39,10 @@ function Inner({ locale }: { locale: Locale }) {
     return (
       <span className='flex flex-wrap items-center gap-3 text-sm'>
         <span className='font-semibold'>{session.user.name}</span>
-        <SignOutButton locale={locale} className='underline underline-offset-4' />
+        <SignOutButton
+          locale={locale}
+          className='underline underline-offset-4'
+        />
       </span>
     )
   }
