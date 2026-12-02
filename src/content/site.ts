@@ -191,8 +191,8 @@ export const farshas = {
       {
         title: { en: 'Required reservations', ar: 'لازم حجز' },
         body: {
-          en: 'Farsha Beach Lounge requires reservations a day in advance to ensure availability of sun beds, day and time of desired booking on Instagram or Facebook for confirmations.',
-          ar: 'بيتش لاونج محتاج حجز قبلها بيوم علشان نضمن الشيزلونج واليوم والميعاد اللي تحبه. التأكيد على إنستجرام أو فيسبوك.'
+          en: 'Farsha Beach Lounge requires reservations a day in advance to ensure availability of sun beds. Book online on our beach bookings page, or send the day and time you would like on Instagram or Facebook.',
+          ar: 'بيتش لاونج محتاج حجز قبلها بيوم علشان نضمن الشيزلونج. احجز أونلاين من صفحة حجز البيتش، أو ابعتلنا اليوم والميعاد اللي تحبه على إنستجرام أو فيسبوك.'
         }
       },
       {
@@ -314,14 +314,90 @@ export const footer = {
 export const reservations = {
   label: { en: 'Reservations', ar: 'الحجوزات' },
   title: { en: 'Beach Lounge reservations', ar: 'حجز بيتش لاونج' },
-  soon: { en: 'Online booking is coming soon.', ar: 'الحجز أونلاين قريب.' },
-  meanwhile: {
-    en: 'Until then, book your sun bed a day in advance on Instagram or Facebook, with the day and time you would like.',
-    ar: 'لحد ما يجهز، احجز الشيزلونج قبلها بيوم على إنستجرام أو فيسبوك، وقولنا اليوم والميعاد اللي تحبه.'
-  },
   bookIg: { en: 'Book on Instagram', ar: 'احجز على إنستجرام' },
   bookFb: { en: 'Book on Facebook', ar: 'احجز على فيسبوك' },
-  metaTitle: { en: 'Beach Lounge reservations', ar: 'حجز بيتش لاونج' }
+  bookWa: { en: 'Book on WhatsApp', ar: 'احجز على واتساب' },
+  metaTitle: { en: 'Beach Lounge reservations', ar: 'حجز بيتش لاونج' },
+  tagline: { en: 'Pick a day, grab a sun bed.', ar: 'اختار يومك، والشيزلونج مستنيك.' },
+  intro: {
+    en: 'No payment and no sign-up. Tell us when you are coming and how many you are, and your sun beds wait for you.',
+    ar: 'من غير دفع ومن غير تسجيل. قولنا جاي إمتى وانتوا كام، والشيزلونجات هتستناكم.'
+  },
+  otherWays: { en: 'Rather send a message?', ar: 'تحب تكلمنا على طول؟' },
+  otherWaysBody: {
+    en: 'Groups bigger than the form allows, special requests or a change of plans: message us.',
+    ar: 'لو مجموعتكم أكبر من اللي في الفورم، أو عندك طلب خاص، أو خطتك اتغيرت: ابعتلنا.'
+  }
+}
+
+/** Beach booking form (Beach Lounge, /reservations). */
+export const booking = {
+  formTitle: { en: 'Book the beach', ar: 'احجز البيتش' },
+  stepDay: { en: '1. Pick a day', ar: '١. اختار اليوم' },
+  stepTime: { en: '2. Pick a time', ar: '٢. اختار الميعاد' },
+  stepWho: { en: '3. Who is coming?', ar: '٣. مين جاي؟' },
+  prevDays: { en: 'Earlier days', ar: 'أيام قبل كده' },
+  nextDays: { en: 'Later days', ar: 'أيام بعد كده' },
+  closedDay: { en: 'Closed', ar: 'مقفول' },
+  fullDay: { en: 'Full', ar: 'كامل' },
+  openDay: { en: 'Open', ar: 'متاح' },
+  spotsLeft: { en: '{n} spots left', ar: 'فاضل {n} مكان' },
+  oneSpotLeft: { en: 'Last spot', ar: 'آخر مكان' },
+  slotFull: { en: 'Full', ar: 'كامل العدد' },
+  slotClosed: { en: 'Closed', ar: 'مقفول' },
+  slotStarted: { en: 'Already started', ar: 'بدأ خلاص' },
+  pickDayFirst: { en: 'Pick a day first, then a time.', ar: 'اختار اليوم الأول وبعدين الميعاد.' },
+  dayClosedNote: {
+    en: 'Online booking is closed for this day. Pick another day or message us.',
+    ar: 'الحجز أونلاين مقفول اليوم ده. اختار يوم تاني أو ابعتلنا.'
+  },
+  persons: { en: 'Persons', ar: 'عدد الأشخاص' },
+  fewer: { en: 'One person less', ar: 'شخص أقل' },
+  more: { en: 'One person more', ar: 'شخص زيادة' },
+  maxPersonsHint: { en: 'Up to {n} per booking. More? Message us.', ar: 'لحد {n} في الحجز الواحد. أكتر من كده؟ ابعتلنا.' },
+  name: { en: 'Your name', ar: 'اسمك' },
+  phone: { en: 'Phone (WhatsApp)', ar: 'رقم الموبايل (واتساب)' },
+  phoneHint: { en: 'We confirm and reach you here.', ar: 'هنكلمك ونأكد عليك على الرقم ده.' },
+  email: { en: 'Email (optional)', ar: 'الإيميل (اختياري)' },
+  note: { en: 'Anything we should know? (optional)', ar: 'في حاجة تحب نعرفها؟ (اختياري)' },
+  notePlaceholder: { en: 'A birthday, a boat bed by the water…', ar: 'عيد ميلاد، شيزلونج مركب جنب المية…' },
+  signedIn: { en: 'Signed in as {name}: we filled in what we know.', ar: 'انت داخل باسم {name}: كتبنالك اللي نعرفه.' },
+  summary: { en: 'Your booking', ar: 'حجزك' },
+  submit: { en: 'Book my sun beds', ar: 'احجز الشيزلونجات' },
+  sending: { en: 'Booking…', ar: 'بنحجز…' },
+  free: { en: 'No payment now. Entrance fee is paid at the beach.', ar: 'مفيش دفع دلوقتي. رسوم الدخول بتتدفع على البيتش.' },
+  loading: { en: 'Checking the sun beds…', ar: 'بنشوف الشيزلونجات…' },
+  // Field errors
+  errRequired: { en: 'Please fill in {field}.', ar: 'من فضلك اكتب {field}.' },
+  errName: { en: 'Please write your name (at least 2 letters).', ar: 'اكتب اسمك (حرفين على الأقل).' },
+  errPhone: { en: 'Please enter a phone number we can WhatsApp, like +20 10 1234 5678.', ar: 'اكتب رقم عليه واتساب، زي ٠١٠١٢٣٤٥٦٧٨ أو +20 10 1234 5678.' },
+  errEmail: { en: 'Please enter a valid email, like name@example.com, or leave it empty.', ar: 'اكتب إيميل صحيح زي name@example.com، أو سيبه فاضي.' },
+  errDate: { en: 'Please pick a day.', ar: 'من فضلك اختار يوم.' },
+  errSlot: { en: 'Please pick a time.', ar: 'من فضلك اختار ميعاد.' },
+  errPersons: { en: 'Choose between 1 and {n} persons.', ar: 'اختار من ١ لحد {n} أشخاص.' },
+  errNote: { en: 'Please keep the note short and without links.', ar: 'خلي الملاحظة قصيرة ومن غير لينكات.' },
+  // Server errors
+  errFull: { en: 'That time just filled up. Pick another time or day.', ar: 'الميعاد ده لسه مكمّل. اختار ميعاد أو يوم تاني.' },
+  errFullSome: { en: 'Only {n} spots are left at that time. Lower the number or pick another time.', ar: 'فاضل {n} أماكن بس في الميعاد ده. قلّل العدد أو اختار ميعاد تاني.' },
+  errClosed: { en: 'Online booking just closed for that day. Pick another day or message us.', ar: 'الحجز أونلاين اتقفل لليوم ده. اختار يوم تاني أو ابعتلنا.' },
+  errStarted: { en: 'That time has already started. Pick a later one.', ar: 'الميعاد ده بدأ خلاص. اختار ميعاد بعده.' },
+  errDuplicate: { en: 'You already have a booking with this number at that time. See you there!', ar: 'عندك حجز بالرقم ده في نفس الميعاد. مستنيينك!' },
+  errTooFast: { en: 'That was quick! Please check your details and press the button again.', ar: 'بسرعة كده؟ راجع بياناتك ودوس تاني.' },
+  errRate: { en: 'Too many bookings from this connection. Please try again in a few minutes or message us.', ar: 'حجوزات كتير من نفس الاتصال. جرّب كمان شوية أو ابعتلنا.' },
+  errServer: { en: "We couldn't save your booking just now. Please try again, or book on Instagram or WhatsApp.", ar: 'معرفناش نسجّل حجزك دلوقتي. جرّب تاني، أو احجز على إنستجرام أو واتساب.' },
+  // Success
+  doneTitle: { en: 'You are booked!', ar: 'حجزك اتسجّل!' },
+  doneBody: { en: 'See you on the sand. Show this reference at the gate.', ar: 'نشوفك على الرملة. وريّنا الكود ده على الباب.' },
+  doneRef: { en: 'Reference', ar: 'كود الحجز' },
+  doneChange: { en: 'Plans changed? Message us on Instagram or WhatsApp with your reference.', ar: 'خطتك اتغيرت؟ ابعتلنا على إنستجرام أو واتساب ومعاك كود الحجز.' },
+  bookAnother: { en: 'Book another day', ar: 'احجز يوم تاني' },
+  // Fallback when the booking backend is not configured / unreachable
+  offlineTitle: { en: 'Online booking is resting today', ar: 'الحجز أونلاين واخد راحة النهارده' },
+  offlineBody: {
+    en: 'Book your sun bed a day in advance on Instagram or WhatsApp, with the day, time and number of persons.',
+    ar: 'احجز الشيزلونج قبلها بيوم على إنستجرام أو واتساب، وقولنا اليوم والميعاد وعددكم.'
+  },
+  disabledTitle: { en: 'Online booking is paused', ar: 'الحجز أونلاين متوقف مؤقتاً' }
 }
 
 export const meta = {

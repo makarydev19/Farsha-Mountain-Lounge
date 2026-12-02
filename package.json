@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/booking-logic.test.mjs",
     "media": "node scripts/optimize-media.mjs"
   },
   "dependencies": {
