@@ -1,0 +1,78 @@
+'use client'
+
+import { useState } from 'react'
+import { signIn, signOut } from 'next-auth/react'
+import type { Locale } from '@/src/content/site'
+import { login, t, ui } from '@/src/content/site'
+import { cn } from '@/src/libs/utils'
+
+/** Set when a guest starts Google sign-in, so AccountPanel knows it is worth loading the session. */
+export const SIGNED_IN_HINT = 'farsha-signed-in'
+
+export const setSignedInHint = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(SIGNED_IN_HINT, '1')
+    else localStorage.removeItem(SIGNED_IN_HINT)
+  } catch {}
+}
+
+/** Google's four-colour "G" (brand guidance: keep it on a white tile). */
+function GoogleMark() {
+  return (
+    <span aria-hidden className='grid size-8 shrink-0 place-items-center rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)]'>
+      <svg width='18' height='18' viewBox='0 0 48 48'>
+        <path fill='#EA4335' d='M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5Z' />
+        <path fill='#4285F4' d='M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2Z' />
+        <path fill='#FBBC05' d='M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6.1Z' />
+        <path fill='#34A853' d='M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48Z' />
+      </svg>
+    </span>
+  )
+}
+
+export function GoogleSignInButton({
+  locale,
+  callbackPath,
+  enabled,
+  describedBy
+}: {
+  locale: Locale
+  callbackPath: string
+  enabled: boolean
+  describedBy?: string
+}) {
+  const [pending, setPending] = useState(false)
+  return (
+    <button
+      type='button'
+      className={cn('btn w-full !justify-start gap-4 !ps-2', enabled ? 'btn-accent' : 'login-google-off cursor-not-allowed')}
+      disabled={!enabled || pending}
+      aria-disabled={!enabled || undefined}
+      aria-describedby={describedBy}
+      aria-busy={pending || undefined}
+      onClick={() => {
+        setPending(true)
+        setSignedInHint(true)
+        signIn('google', { callbackUrl: callbackPath }).catch(() => setPending(false))
+      }}
+    >
+      <GoogleMark />
+      <span className='flex-1 text-center'>{t(pending ? login.redirecting : ui.signIn, locale)}</span>
+    </button>
+  )
+}
+
+export function SignOutButton({ locale, className }: { locale: Locale; className?: string }) {
+  return (
+    <button
+      type='button'
+      className={className}
+      onClick={() => {
+        setSignedInHint(false)
+        signOut({ callbackUrl: locale === 'ar' ? '/ar' : '/' })
+      }}
+    >
+      {t(ui.signOut, locale)}
+    </button>
+  )
+}

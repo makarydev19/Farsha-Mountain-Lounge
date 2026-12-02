@@ -324,6 +324,70 @@ export const reservations = {
   metaTitle: { en: 'Beach Lounge reservations', ar: 'حجز بيتش لاونج' }
 }
 
+export type LoginError = 'denied' | 'linked' | 'required' | 'unavailable' | 'generic'
+
+export const login = {
+  metaTitle: { en: 'Guest sign-in', ar: 'دخول الضيوف' },
+  label: { en: 'Guest sign-in', ar: 'دخول الضيوف' },
+  title: { en: 'Pull up a cushion.', ar: 'اتفضل، المكان مكانك.' },
+  optional: { en: 'Signing in is optional. Come as you are.', ar: 'الدخول مش إجباري. تعالى زي ما انت.' },
+  intro: {
+    en: 'Guests book sun beds and leave notes without an account. Sign in with Google only if you want us to remember you.',
+    ar: 'تقدر تحجز شيزلونج وتسيب كلمة من غير حساب. ادخل بجوجل بس لو عايزنا نفتكرك.'
+  },
+  cardTitle: { en: 'Sign in, or walk right in', ar: 'ادخل بحسابك، أو اتفضل على طول' },
+  or: { en: 'or', ar: 'أو' },
+  guest: { en: 'Continue as guest', ar: 'كمّل كضيف' },
+  guestHint: { en: 'No account, no password. Just come on in.', ar: 'من غير حساب ولا باسورد. اتفضل على طول.' },
+  googleOff: {
+    en: 'Google sign-in is resting for now. You can still book and leave notes as a guest.',
+    ar: 'الدخول بجوجل واقف دلوقتي. تقدر تحجز وتسيب كلمة كضيف عادي.'
+  },
+  redirecting: { en: 'Taking you to Google…', ar: 'رايحين على جوجل…' },
+  whyTitle: { en: 'Why sign in?', ar: 'ليه تدخل بحسابك؟' },
+  perks: [
+    { en: 'Book faster next time: your name and email are already there.', ar: 'حجز أسرع المرة الجاية: اسمك وإيميلك جاهزين.' },
+    { en: 'Leave a note on the guest wall under your own name.', ar: 'سيب كلمة على حيطة الضيوف باسمك.' },
+    {
+      en: 'We only see your name, email and photo from Google, and we never post anything.',
+      ar: 'بنشوف اسمك وإيميلك وصورتك من جوجل بس، ومش هننشر أي حاجة باسمك.'
+    }
+  ] as L[],
+  signedInAs: { en: 'You are signed in as', ar: 'انت داخل باسم' },
+  carryOn: { en: 'Carry on', ar: 'كمّل' },
+  errorTitle: { en: 'That didn’t work', ar: 'محصلش' },
+  errors: {
+    denied: {
+      en: 'Sign-in was cancelled, so nothing was shared. Try again, or carry on as a guest.',
+      ar: 'الدخول اتلغى، ومفيش أي بيانات اتشاركت. جرّب تاني أو كمّل كضيف.'
+    },
+    linked: {
+      en: 'This email is already linked to another way of signing in. Try the account you used before, or carry on as a guest.',
+      ar: 'الإيميل ده متسجّل بطريقة دخول تانية. جرّب الحساب اللي دخلت بيه قبل كده، أو كمّل كضيف.'
+    },
+    required: {
+      en: 'That page needs you to sign in first. You can also carry on as a guest.',
+      ar: 'الصفحة دي محتاجة تدخل بحسابك الأول. وتقدر كمان تكمّل كضيف.'
+    },
+    unavailable: {
+      en: 'Sign-in isn’t available right now. That’s on us, not you. You can carry on as a guest.',
+      ar: 'الدخول مش متاح دلوقتي، والغلط عندنا مش عندك. تقدر تكمّل كضيف.'
+    },
+    generic: {
+      en: 'Google sign-in didn’t go through. Please try again, or carry on as a guest.',
+      ar: 'الدخول بجوجل مكملش. جرّب تاني أو كمّل كضيف.'
+    }
+  } satisfies Record<LoginError, L>,
+  photoDay: {
+    en: 'Straw parasols and the Red Sea from Farsha Beach Lounge',
+    ar: 'شماسي قش والبحر الأحمر من فرشة بيتش لاونج'
+  },
+  photoNight: {
+    en: 'Lantern-lit terraces of Farsha Mountain Lounge at night',
+    ar: 'مصاطب فرشة ماونتن لاونج منوّرة بالفوانيس بالليل'
+  }
+}
+
 export const meta = {
   title: { en: 'Farsha Mountain Lounge · Sharm El-Sheikh', ar: 'فرشة ماونتن لاونج · شرم الشيخ' },
   description: {

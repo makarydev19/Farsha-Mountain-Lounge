@@ -4,13 +4,29 @@ import GoogleProvider from 'next-auth/providers/google'
 
 import { sanityWriteClient } from './sanity'
 
+/**
+ * Google sign-in only works with the OAuth client and the next-auth secret in place.
+ * Without them the /login page still renders: the Google button is disabled and guests carry on.
+ */
+export const googleSignInEnabled = Boolean(
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.NEXTAUTH_SECRET
+)
+
 export const authOptions: NextAuthOptions = {
-  providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string
-    })
-  ],
+  providers: googleSignInEnabled
+    ? [
+        GoogleProvider({
+          clientId: process.env.GOOGLE_CLIENT_ID as string,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET as string
+        })
+      ]
+    : [],
+  // Our own bilingual page replaces next-auth's default sign-in and error screens.
+  // next-auth appends ?callbackUrl= / ?error=; /login forwards to /ar/login when the guest came from /ar.
+  pages: {
+    signIn: '/login',
+    error: '/login'
+  },
   session: {
     strategy: 'jwt'
   },
