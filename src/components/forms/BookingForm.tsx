@@ -301,17 +301,19 @@ function Form({ locale, whatsapp }: { locale: Locale; whatsapp?: string | null }
       </div>
 
       {/* 1. Day */}
-      <fieldset className='relative mt-8 min-w-0'>
-        <legend id={`${uid}-date`} tabIndex={-1} className='display text-2xl leading-10'>
-          {t(copy.stepDay, locale)}
-        </legend>
-        <div className='absolute end-0 top-0 hidden gap-2 sm:flex'>
-          <button type='button' onClick={() => scrollDays(-1)} aria-label={t(copy.prevDays, locale)} className='flex size-10 items-center justify-center rounded-full border-2 border-[#2a1c14]/25 hover:bg-[#2a1c14]/5'>
-            <ArrowIcon width={18} height={18} className='-scale-x-100 rtl:scale-x-100' />
-          </button>
-          <button type='button' onClick={() => scrollDays(1)} aria-label={t(copy.nextDays, locale)} className='flex size-10 items-center justify-center rounded-full border-2 border-[#2a1c14]/25 hover:bg-[#2a1c14]/5'>
-            <ArrowIcon width={18} height={18} className='rtl:-scale-x-100' />
-          </button>
+      <div className='mt-8 min-w-0'>
+        <div className='flex items-center justify-between gap-3'>
+          <h3 id={`${uid}-date`} tabIndex={-1} className='display text-2xl'>
+            {t(copy.stepDay, locale)}
+          </h3>
+          <div className='hidden gap-2 sm:flex'>
+            <button type='button' onClick={() => scrollDays(-1)} aria-label={t(copy.prevDays, locale)} className='flex size-10 items-center justify-center rounded-full border-2 border-[#2a1c14]/25 hover:bg-[#2a1c14]/5'>
+              <ArrowIcon width={18} height={18} className='-scale-x-100 rtl:scale-x-100' />
+            </button>
+            <button type='button' onClick={() => scrollDays(1)} aria-label={t(copy.nextDays, locale)} className='flex size-10 items-center justify-center rounded-full border-2 border-[#2a1c14]/25 hover:bg-[#2a1c14]/5'>
+              <ArrowIcon width={18} height={18} className='rtl:-scale-x-100' />
+            </button>
+          </div>
         </div>
         <div ref={dayRow} className='snap-row -mx-4 mt-3 flex gap-2.5 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-8 sm:px-8' role='radiogroup' aria-labelledby={`${uid}-date`}>
           {avail.status === 'loading'
@@ -346,7 +348,7 @@ function Form({ locale, whatsapp }: { locale: Locale; whatsapp?: string | null }
               })}
         </div>
         {err('date')}
-      </fieldset>
+      </div>
 
       {/* 2. Time */}
       <fieldset className='mt-6 min-w-0'>
