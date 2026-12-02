@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { SessionProvider, useSession } from 'next-auth/react'
 import toast from 'react-hot-toast'
 import type { L, Locale } from '@/src/content/site'
 import { booking as copy, links, reservations, t } from '@/src/content/site'
@@ -43,22 +42,19 @@ export function OtherWays({ locale, whatsapp, className }: { locale: Locale; wha
   )
 }
 
-/**
- * Beach booking form. No login and no payment; a signed-in guest (next-auth Google) gets name and
- * email prefilled. Availability (counts and closed flags only) comes from /api/booking/availability.
- */
-export default function BookingForm(props: { locale: Locale; whatsapp?: string | null }) {
-  return (
-    <SessionProvider refetchOnWindowFocus={false}>
-      <Form {...props} />
-    </SessionProvider>
-  )
-}
+type SessionUser = { name?: string | null; email?: string | null }
 
-function Form({ locale, whatsapp }: { locale: Locale; whatsapp?: string | null }) {
+/**
+ * Beach booking form. No login and no payment; a guest who happens to be signed in (next-auth Google)
+ * gets name and email prefilled. The session is read quietly with one fetch (no SessionProvider), so a
+ * site without next-auth configured shows no auth errors. Availability (counts and closed flags only)
+ * comes from /api/booking/availability.
+ */
+export default function BookingForm({ locale, whatsapp }: { locale: Locale; whatsapp?: string | null }) {
   const uid = useId()
   const sep = separator(locale)
-  const { data: session } = useSession()
+  const [sessionUser, setSessionUser] = useState<SessionUser | null>(null)
+  const session = sessionUser ? { user: sessionUser } : null
   const [avail, setAvail] = useState<Avail>({ status: 'loading' })
   const [reload, setReload] = useState(0)
   // `undefined` = untouched, so the session prefill and smart defaults can show through.
@@ -84,6 +80,18 @@ function Form({ locale, whatsapp }: { locale: Locale; whatsapp?: string | null }
       })
     return () => ctrl.abort()
   }, [reload])
+
+  // Prefill only: read the next-auth session once the form is usable; any failure is ignored.
+  const ready = avail.status === 'ready'
+  useEffect(() => {
+    if (!ready) return
+    const ctrl = new AbortController()
+    fetch('/api/auth/session', { signal: ctrl.signal })
+      .then(res => (res.ok ? res.json() : null))
+      .then((s: { user?: SessionUser } | null) => setSessionUser(s?.user?.name || s?.user?.email ? s.user : null))
+      .catch(() => undefined)
+    return () => ctrl.abort()
+  }, [ready])
 
   const data = avail.status === 'ready' ? avail.data : null
   const days = useMemo(() => data?.days ?? [], [data])

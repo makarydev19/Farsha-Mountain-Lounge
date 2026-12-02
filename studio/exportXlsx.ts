@@ -18,7 +18,30 @@ export type ExportBooking = {
   createdAt?: string
 }
 
-export type ExportSlot = { key: string; label: string; capacity: number }
+export type ExportSlot = { key: string; label: string; capacity: number; active?: boolean }
+export type SlotGroup<T extends ExportBooking = ExportBooking> = { key: string; label: string; capacity: number | null; rows: T[] }
+
+/**
+ * Groups a day's bookings by slot: every offered slot, plus slots that are switched off or were
+ * deleted from the settings but still hold bookings that day (labelled from the stored snapshot).
+ */
+export function groupBySlot<T extends ExportBooking>(slots: ExportSlot[], bookings: T[]): SlotGroup<T>[] {
+  const known = new Set(slots.map(s => s.key))
+  const groups: SlotGroup<T>[] = slots
+    .map(s => ({ key: s.key, label: s.label, capacity: s.capacity as number | null, rows: bookings.filter(b => b.slotKey === s.key), active: s.active !== false }))
+    .filter(g => g.active || g.rows.length)
+    .map(({ active, ...g }) => (active ? g : { ...g, label: `${g.label} (not offered)` }))
+  const orphans = new Map<string, SlotGroup<T>>()
+  for (const b of bookings) {
+    const key = b.slotKey ?? 'unknown'
+    if (known.has(key)) continue
+    if (!orphans.has(key)) orphans.set(key, { key, label: b.slotLabel ? `${b.slotLabel} (old slot)` : 'Other time', capacity: null, rows: [] })
+    orphans.get(key)!.rows.push(b)
+  }
+  return [...groups, ...[...orphans.values()].sort((a, b) => (a.rows[0]?.slotStart ?? '').localeCompare(b.rows[0]?.slotStart ?? ''))]
+}
+
+const persons = (rows: ExportBooking[]) => rows.filter(b => b.status !== 'cancelled').reduce((n, b) => n + (b.persons ?? 0), 0)
 
 const cairoTime = (iso?: string) =>
   iso
@@ -50,39 +73,36 @@ export async function downloadDayXlsx(date: string, slots: ExportSlot[], booking
   header.font = { bold: true, color: { argb: 'FFF4EAD5' } }
   header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF23306B' } }
 
-  const order = new Map(slots.map((s, i) => [s.key, i]))
-  const sorted = [...bookings].sort(
-    (a, b) =>
-      (order.get(a.slotKey ?? '') ?? 99) - (order.get(b.slotKey ?? '') ?? 99) ||
-      (a.slotStart ?? '').localeCompare(b.slotStart ?? '') ||
-      (a.createdAt ?? '').localeCompare(b.createdAt ?? '')
-  )
-  for (const b of sorted) {
-    const row = ws.addRow({
-      date: b.date,
-      slot: slots.find(s => s.key === b.slotKey)?.label ?? b.slotLabel ?? '',
-      name: b.name ?? '',
-      persons: b.persons ?? 0,
-      // Strings on purpose: phone numbers must stay text (no "+20…" turned into a number or formula).
-      phone: b.phone ?? '',
-      email: b.email ?? '',
-      status: b.status ?? 'confirmed',
-      ref: b.ref ?? '',
-      note: b.note ?? '',
-      staffNote: b.staffNote ?? '',
-      createdAt: cairoTime(b.createdAt)
-    })
-    if (b.status === 'cancelled') row.font = { strike: true, color: { argb: 'FF8A8A8A' } }
+  const groups = groupBySlot(slots, bookings)
+  for (const g of groups) {
+    const rows = [...g.rows].sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))
+    for (const b of rows) {
+      const row = ws.addRow({
+        date: b.date,
+        slot: g.label,
+        name: b.name ?? '',
+        persons: b.persons ?? 0,
+        // Strings on purpose: phone numbers must stay text (no "+20…" turned into a number or formula).
+        phone: b.phone ?? '',
+        email: b.email ?? '',
+        status: b.status ?? 'confirmed',
+        ref: b.ref ?? '',
+        note: b.note ?? '',
+        staffNote: b.staffNote ?? '',
+        createdAt: cairoTime(b.createdAt)
+      })
+      if (b.status === 'cancelled') row.font = { strike: true, color: { argb: 'FF8A8A8A' } }
+    }
   }
 
   ws.addRow({})
   const totalTitle = ws.addRow({ slot: 'Totals', name: 'Booked persons / capacity' })
   totalTitle.font = { bold: true }
-  for (const s of slots) {
-    const booked = bookings.filter(b => b.slotKey === s.key && b.status !== 'cancelled').reduce((n, b) => n + (b.persons ?? 0), 0)
-    ws.addRow({ slot: s.label, name: `${booked} / ${s.capacity}`, persons: booked })
+  for (const g of groups) {
+    const booked = persons(g.rows)
+    ws.addRow({ slot: g.label, name: g.capacity === null ? `${booked}` : `${booked} / ${g.capacity}`, persons: booked })
   }
-  const all = bookings.filter(b => b.status !== 'cancelled').reduce((n, b) => n + (b.persons ?? 0), 0)
+  const all = persons(bookings)
   const totalRow = ws.addRow({ slot: 'All day', persons: all })
   totalRow.font = { bold: true }
 

@@ -34,7 +34,7 @@ Go to **Structure → Beach booking settings**, then press **Publish**:
 - **Max persons per booking**: default 10. Bigger groups are asked to message you.
 - **Online booking is on**: switch off to pause all online bookings.
 
-Do not rename or delete a slot that already has bookings. If a slot's time changes, add a new slot and switch the old one's "Offered" off.
+**Set up the slot list once, before launch.** Bookings remember the id of their slot. If you delete a slot, or save your own list for the first time while bookings already exist on the built-in 9–12 / 12–3 / 3–6 slots, those bookings still show in the day view and the Excel file (marked "old slot"), but they no longer count toward the new slots' capacity. If a slot's time changes later, add a new slot and switch the old one's "Offered" off. Do not delete it.
 
 ---
 
@@ -136,3 +136,5 @@ The `POST` handler runs these steps in order:
 9. Notifications. They are awaited, each with a 6 s timeout, and never fail the booking.
 
 "Today", past dates, the booking window and "slot already started" all use **Africa/Cairo** time.
+
+Screenshots (mocked availability, since there is no Sanity in CI): `screenshots/booking-*.jpg`.

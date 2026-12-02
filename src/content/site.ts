@@ -394,8 +394,8 @@ export const booking = {
   // Fallback when the booking backend is not configured / unreachable
   offlineTitle: { en: 'Online booking is resting today', ar: 'الحجز أونلاين واخد راحة النهارده' },
   offlineBody: {
-    en: 'Book your sun bed a day in advance on Instagram or WhatsApp, with the day, time and number of persons.',
-    ar: 'احجز الشيزلونج قبلها بيوم على إنستجرام أو واتساب، وقولنا اليوم والميعاد وعددكم.'
+    en: 'Book your sun bed a day in advance by sending us a message with the day, time and number of persons.',
+    ar: 'احجز الشيزلونج قبلها بيوم: ابعتلنا رسالة فيها اليوم والميعاد وعددكم.'
   },
   disabledTitle: { en: 'Online booking is paused', ar: 'الحجز أونلاين متوقف مؤقتاً' }
 }

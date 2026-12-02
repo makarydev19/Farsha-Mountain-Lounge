@@ -9,7 +9,7 @@ import { ChevronRightIcon } from '@sanity/icons/ChevronRight'
 import { DownloadIcon } from '@sanity/icons/Download'
 import { RefreshIcon } from '@sanity/icons/Refresh'
 import { addDays, cairoNow, isValidDate, normalizeSettings, slotLabel, whatsappLink, type RawSettings } from '@/src/libs/booking/logic'
-import { downloadDayXlsx, type ExportBooking } from './exportXlsx'
+import { downloadDayXlsx, groupBySlot, type ExportBooking } from './exportXlsx'
 
 type Row = ExportBooking & { _id: string }
 type DayDoc = { _id: string; closed?: boolean }
@@ -77,8 +77,10 @@ export default function BookingsTool() {
   const loading = !data || data.forDate !== date
   const settings = normalizeSettings(data?.settings ?? null)
   const slots = settings.slots.filter(s => s.active !== false)
+  const allSlots = settings.slots.map(s => ({ key: s.key, label: slotLabel(s, 'en'), capacity: s.capacity, active: s.active }))
   const closed = Boolean(data?.days.some(d => d.closed))
   const bookings = data?.bookings ?? []
+  const groups = groupBySlot(allSlots, bookings)
   const live = bookings.filter(b => b.status !== 'cancelled')
   const totalPersons = live.reduce((n, b) => n + (b.persons ?? 0), 0)
   const totalCapacity = slots.reduce((n, s) => n + s.capacity, 0)
@@ -110,7 +112,7 @@ export default function BookingsTool() {
       const s = normalizeSettings(fresh.settings)
       await downloadDayXlsx(
         date,
-        s.slots.map(x => ({ key: x.key, label: slotLabel(x, 'en'), capacity: x.capacity })),
+        s.slots.map(x => ({ key: x.key, label: slotLabel(x, 'en'), capacity: x.capacity, active: x.active })),
         fresh.bookings
       )
     } catch (e) {
@@ -188,14 +190,14 @@ export default function BookingsTool() {
             </Stack>
             <Flex gap={3} align='center' wrap='wrap'>
               <Flex as='label' gap={2} align='center' style={{ cursor: 'pointer' }}>
-                <Switch checked={closed} disabled={busy !== null} onChange={e => toggleClosed(e.currentTarget.checked)} />
+                <Switch checked={closed} disabled={busy !== null || loading} onChange={e => toggleClosed(e.currentTarget.checked)} />
                 <Text weight='semibold'>{busy === 'close' ? 'Saving…' : 'Close this day'}</Text>
               </Flex>
               <Button
                 icon={DownloadIcon}
                 text={busy === 'xlsx' ? 'Preparing…' : 'Download .xlsx'}
                 tone='primary'
-                disabled={busy !== null}
+                disabled={busy !== null || loading}
                 onClick={download}
               />
             </Flex>
@@ -213,18 +215,18 @@ export default function BookingsTool() {
             <Spinner muted />
           </Flex>
         ) : (
-          <Grid gridTemplateColumns={[1, 1, slots.length > 2 ? 3 : Math.max(1, slots.length)]} gap={4}>
-            {slots.map(s => {
-              const rows = bookings.filter(b => b.slotKey === s.key)
+          <Grid gridTemplateColumns={[1, 1, groups.length > 2 ? 3 : Math.max(1, groups.length)]} gap={4}>
+            {groups.map(s => {
+              const rows = s.rows
               const used = rows.filter(b => b.status !== 'cancelled').reduce((n, b) => n + (b.persons ?? 0), 0)
-              const full = used >= s.capacity
+              const full = s.capacity !== null && used >= s.capacity
               return (
                 <Card key={s.key} padding={3} radius={3} border>
                   <Stack gap={3}>
                     <Flex align='center' justify='space-between' gap={2}>
-                      <Text weight='semibold'>{slotLabel(s, 'en')}</Text>
-                      <Badge tone={full ? 'critical' : used > s.capacity * 0.75 ? 'caution' : 'positive'}>
-                        {used} / {s.capacity}
+                      <Text weight='semibold'>{s.label}</Text>
+                      <Badge tone={s.capacity === null ? 'default' : full ? 'critical' : used > s.capacity * 0.75 ? 'caution' : 'positive'}>
+                        {s.capacity === null ? used : `${used} / ${s.capacity}`}
                       </Badge>
                     </Flex>
                     {rows.length === 0 && <Text size={1} muted>No bookings yet.</Text>}
