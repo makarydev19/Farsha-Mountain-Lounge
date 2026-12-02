@@ -355,7 +355,7 @@ export const login = {
   ] as L[],
   signedInAs: { en: 'You are signed in as', ar: 'انت داخل باسم' },
   carryOn: { en: 'Carry on', ar: 'كمّل' },
-  errorTitle: { en: 'That didn’t work', ar: 'محصلش' },
+  errorTitle: { en: 'That didn’t work', ar: 'معلش، مظبطتش' },
   errors: {
     denied: {
       en: 'Sign-in was cancelled, so nothing was shared. Try again, or carry on as a guest.',
