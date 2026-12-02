@@ -84,11 +84,12 @@ export default function MotionRoot() {
         {
           desktop: '(min-width: 1024px)',
           mobile: '(max-width: 1023.98px)',
-          pinnable: '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
+          fineDesktop: '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
         },
         context => {
-          const { desktop, pinnable } = context.conditions as Record<string, boolean>
+          const { desktop, fineDesktop } = context.conditions as Record<string, boolean>
           const splits: SplitText[] = []
+          let stopSway: (() => void) | undefined
 
           // Headings: masked word rise on desktop, whole-element fade on mobile.
           gsap.utils.toArray<HTMLElement>('[data-split]').forEach(el => {
@@ -122,47 +123,86 @@ export default function MotionRoot() {
             })
           }
 
-          if (pinnable) {
-            // "Walk down": pinned horizontal walk; the section itself goes from sand to night.
-            const section = document.querySelector<HTMLElement>('[data-walk]')
-            const pin = section?.querySelector<HTMLElement>('[data-walk-pin]')
-            const viewport = section?.querySelector<HTMLElement>('[data-walk-viewport]')
-            const track = section?.querySelector<HTMLElement>('[data-walk-track]')
-            if (section && pin && viewport && track) {
-              const rtl = document.documentElement.dir === 'rtl'
-              const distance = () => Math.max(0, track.scrollWidth - window.innerWidth)
-              gsap.set(viewport, { overflow: 'visible' })
-              // Translated cards sit far off to the side, so native lazy-loading would start too late:
-              // start fetching the whole walk a screen before the section arrives.
-              ScrollTrigger.create({
-                trigger: section,
-                start: 'top bottom+=900',
-                once: true,
-                onEnter: () => track.querySelectorAll('img').forEach(img => (img.loading = 'eager'))
-              })
-              const st = {
-                trigger: section,
-                start: 'top top',
-                end: () => `+=${distance()}`,
-                scrub: 0.6,
-                invalidateOnRefresh: true
+          // ── "Walk down": photos swing in from the tape that clips them to the stair rope ──
+          const stairs = document.querySelector<HTMLElement>('[data-walk-stairs]')
+          const spine = stairs?.querySelector<HTMLElement>('.walk-spine')
+          // Pivot = the photo edge nearest the rope, at the tie height (where the tape is).
+          const pivot = (el: HTMLElement) => {
+            const s = spine?.getBoundingClientRect()
+            const r = el.getBoundingClientRect()
+            const towardRight = s ? s.left + s.width / 2 > r.left + r.width / 2 : false
+            const tieY = getComputedStyle(stairs ?? el).getPropertyValue('--tie-y').trim() || '2.4rem'
+            return { origin: `${towardRight ? '100%' : '0%'} ${tieY}`, dir: towardRight ? 1 : -1 }
+          }
+          gsap.utils.toArray<HTMLElement>('[data-reveal="hang"]').forEach(el => {
+            ScrollTrigger.create({
+              trigger: el,
+              start: 'top 88%',
+              once: true,
+              onEnter: () => {
+                const { origin, dir } = pivot(el)
+                gsap.fromTo(
+                  el,
+                  desktop
+                    ? { opacity: 0, rotation: dir * 16, y: -26, transformOrigin: origin }
+                    : { opacity: 0, rotation: dir * 7, y: -14, transformOrigin: origin },
+                  {
+                    opacity: 1,
+                    rotation: 0,
+                    y: 0,
+                    duration: desktop ? 1.7 : 1.1,
+                    ease: desktop ? 'elastic.out(1, 0.38)' : 'back.out(1.6)',
+                    overwrite: true
+                  }
+                )
               }
-              gsap.to(track, {
-                x: () => (rtl ? distance() : -distance()),
-                ease: 'none',
-                scrollTrigger: { ...st, pin, anticipatePin: 1 }
-              })
-              gsap.fromTo(section, { backgroundColor: '#f3e9d7' }, { backgroundColor: '#140806', ease: 'none', scrollTrigger: st })
-              // Text flips from ink to cream in one step once the background is dark enough.
-              gsap.fromTo(
-                section,
-                { color: '#2a1c14' },
-                { color: '#f6e7cf', ease: (p: number) => (p < 0.45 ? 0 : 1), scrollTrigger: st }
-              )
+            })
+          })
+
+          // Walking makes things swing: scroll velocity drives a small damped spring that rocks the
+          // lantern (all sizes) and, on desktop with a fine pointer, the hanging photos.
+          const lantern = document.querySelector<HTMLElement>('[data-walk-lantern]')
+          const sways = fineDesktop ? gsap.utils.toArray<HTMLElement>('[data-walk-sway]') : []
+          if (stairs && (lantern || sways.length)) {
+            sways.forEach(el => gsap.set(el, { transformOrigin: pivot(el).origin }))
+            const setLantern = lantern ? gsap.quickSetter(lantern, 'rotation', 'deg') : null
+            const setters = sways.map((el, i) => ({ set: gsap.quickSetter(el, 'rotation', 'deg'), k: 0.55 + ((i * 37) % 10) / 22 }))
+            let angle = 0
+            let vel = 0
+            let push = 0
+            let running = false
+            const tick = () => {
+              push *= 0.88
+              vel += (push - angle) * 0.07 - vel * 0.11
+              angle += vel
+              setLantern?.(angle * 2.2)
+              setters.forEach(s => s.set(angle * s.k))
+              if (Math.abs(angle) + Math.abs(vel) + Math.abs(push) < 0.004) {
+                setLantern?.(0)
+                setters.forEach(s => s.set(0))
+                gsap.ticker.remove(tick)
+                running = false
+              }
             }
+            ScrollTrigger.create({
+              trigger: stairs,
+              start: 'top bottom',
+              end: 'bottom top',
+              onUpdate: self => {
+                push = gsap.utils.clamp(-4, 4, -self.getVelocity() / 600)
+                if (!running) {
+                  running = true
+                  gsap.ticker.add(tick)
+                }
+              }
+            })
+            stopSway = () => gsap.ticker.remove(tick)
           }
 
-          return () => splits.forEach(s => s.revert())
+          return () => {
+            stopSway?.()
+            splits.forEach(s => s.revert())
+          }
         }
       )
     })

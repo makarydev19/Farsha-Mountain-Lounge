@@ -17,7 +17,7 @@ Farsha is really two places on one hill: a beach by day and a lantern-lit cliff 
 - Between 06:00 and 17:59 Sharm time it opens in **Day**: sun-bleached paper, turquoise ink, driftwood signs, and the beach video in the hero.
 - Otherwise it opens in **Night**: cave-dark ground, amber lantern glow, and the cliff video.
 - A lantern switch in the header lets anyone flip it. The choice is remembered per visitor in localStorage. The flip is a real restyle (one attribute change on `<html>`), covered by a navy "plaque" curtain wipe. CSS variables are never tweened.
-- Scrolling down the home page is a walk **down the cliff**: arrive at the top (hero), hear the story, meet the two Farshas, walk down the stairs (the gallery goes from daylight into lantern light), read the notes guests left, then follow the arrow to find us.
+- Scrolling down the home page is a walk **down the cliff**: arrive at the top (hero), hear the story, meet the two Farshas, walk down the stairs (the gallery photos go from daylight into lantern light, with a brass lantern riding down the rope beside you), read the notes guests left, then follow the arrow to find us.
 
 It is the opposite of our Swiss/editorial sites. There are no hairline grids. Instead: painted planks, taped polaroids, enamel plaques, rope, brass, chalk handwriting and warm glow. Layout is loose and collage-like on desktop and a clean single column on phones.
 
@@ -76,7 +76,7 @@ Scale: fluid `clamp()` scale. Display runs from 2.6rem on phones to 7.5rem on de
 ## 6. Bilingual
 
 - `/` is English (LTR) and `/ar` is Arabic (RTL). Each locale has its own root layout with the correct `<html lang dir>`. Both are fully static.
-- All copy lives in `src/content/site.ts` as `{ en, ar }` pairs. Layout uses logical properties (`ms-`, `me-`, `start`, `text-start`) so the page mirrors correctly. The horizontal gallery reverses direction in RTL.
+- All copy lives in `src/content/site.ts` as `{ en, ar }` pairs. Layout uses logical properties (`ms-`, `me-`, `start`, `text-start`) so the page mirrors correctly. The stair gallery mirrors in RTL (the rope moves to the right edge on phones and the left/right steps swap).
 
 ## 7. Textures (performance-safe)
 
@@ -105,7 +105,7 @@ Principles: hand-made, a little loose, never floaty. Durations are 0.5–0.9 s, 
 | Section headings | SplitText words, once on enter | lines, once | static |
 | Signs | swing in from −14° on enter; CSS sway on hover | swing in (no scrub) | static |
 | Polaroids | drop and settle rotation on enter | fade-up | static |
-| Gallery | **pinned horizontal walk** (scrub), background-color of the gallery itself goes sand→night | native horizontal scroll-snap, no pin | native scroll |
+| Gallery ("Walk down") | **stair descent**: plain vertical scroll down a rope-and-treads spine, polaroids taped to it step down left/right and swing in from the tape (elastic), a sticky brass lantern rides down the rope; scroll velocity rocks the lantern and photos on a damped spring. Section stays cream in both modes. Click opens a keyboard-accessible lightbox | same stairs with the rope on the start edge, photos zigzag with hand-written side captions, softer swing-in, lantern sway only; no pin | static, lantern sticky only; lightbox without animation |
 | Lanterns | CSS flicker, paused offscreen | same | off |
 | Marquee of painted words | CSS translate loop, paused offscreen | same | static, wraps |
 | Day/Night flip | navy curtain wipe (motion/react) then attribute flip | same | instant flip |
