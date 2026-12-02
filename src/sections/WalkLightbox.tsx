@@ -114,7 +114,7 @@ export default function WalkLightbox({ shots, labels, rtl }: { shots: Shot[]; la
             }}
           >
             <div className='relative w-full overflow-hidden bg-[#2a1c14]' style={{ aspectRatio: String(ratio) }}>
-              <Image src={shot.src} alt={shot.alt} fill sizes='(min-width: 1024px) 72rem, 94vw' className='object-cover' priority />
+              <Image src={shot.src} alt={shot.alt} fill sizes={ratio >= 1 ? '(min-width: 1024px) 72rem, 94vw' : '(min-width: 640px) 34rem, 94vw'} className='object-cover' priority />
             </div>
             <figcaption className='absolute inset-x-3 bottom-2 flex items-baseline justify-between gap-4 text-[#2a1c14]'>
               <span className='hand truncate text-[1.7rem] leading-tight'>{shot.caption}</span>

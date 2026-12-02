@@ -65,7 +65,7 @@ export default function Walk({ locale }: { locale: Locale }) {
             const ratio = shot.w / shot.h
             const prev = walk.shots[i - 1]
             // phones: tuck less around short (landscape) frames so the side captions stay clear
-            const short = ratio > 1.2 || (prev ? prev.w / prev.h > 1.2 : false)
+            const afterShort = prev ? prev.w / prev.h > 1.2 : false
             const { mw, dw, vw } = frame(ratio)
             const side = i % 2 === 0 ? 'a' : 'b'
             const sign = signAt.get(i)
@@ -81,8 +81,8 @@ export default function Walk({ locale }: { locale: Locale }) {
               '--free': `${((100 - mw) / mw) * 100}%`,
               '--tilt': `${tilts[i % tilts.length]}deg`,
               // short (landscape) frames: keep the side caption clear of the next shot tucked below
-              '--cap-top': ratio > 1.2 ? '1.4rem' : '22%',
-              '--lap-m': short ? '0.9rem' : undefined,
+              '--cap-top': ratio > 1.2 ? '1.85rem' : '30%',
+              '--lap-m': afterShort ? '0.2rem' : ratio > 1.2 ? '0.9rem' : undefined,
               // desktop: tuck up beside the previous shot by a third of its height, so a shot never
               // reaches the one above it in its own column (short landscape frames included)
               '--lap-d': prev ? `calc(${frame(prev.w / prev.h).dw} / ${(prev.w / prev.h).toFixed(4)} * 0.33 + 1rem)` : undefined
