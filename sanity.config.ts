@@ -1,7 +1,10 @@
 import { defineConfig } from 'sanity'
 import { structureTool } from 'sanity/structure'
 import { visionTool } from '@sanity/vision'
+import { CalendarIcon } from '@sanity/icons/Calendar'
 import { schemaTypes } from './schemas'
+import { structure } from './studio/structure'
+import BookingsTool from './studio/BookingsTool'
 
 export default defineConfig({
   name: 'default',
@@ -13,24 +16,27 @@ export default defineConfig({
 
   basePath: '/studio',
 
-  plugins: [
-    structureTool({
-      structure: S =>
-        S.list()
-          .title('Content')
-          .items([
-            S.listItem()
-              .title('Site settings')
-              .id('siteSettings')
-              .child(S.document().schemaType('siteSettings').documentId('siteSettings')),
-            S.divider(),
-            ...S.documentTypeListItems().filter(item => item.getId() !== 'siteSettings')
-          ])
-    }),
-    visionTool()
-  ],
+  plugins: [structureTool({ structure }), visionTool()],
+
+  // Day view of beach bookings: close a day, see each slot fill up, download the day as .xlsx.
+  tools: prev => [...prev, { name: 'bookings', title: 'Beach bookings', icon: CalendarIcon, component: BookingsTool }],
 
   schema: {
-    types: schemaTypes
+    types: schemaTypes,
+    // Bookings are created only by the website under the private `booking.` ID path; a Studio
+    // "create new" would mint a public, root-path ID.
+    templates: prev => prev.filter(t => t.schemaType !== 'booking')
+  },
+
+  document: {
+    // Singletons are opened from the structure, never created from the global "+" menu.
+    newDocumentOptions: prev => prev.filter(t => !['siteSettings', 'bookingSettings', 'booking'].includes(t.templateId)),
+    actions: (prev, ctx) => {
+      if (ctx.schemaType === 'booking') return prev.filter(a => a.action !== 'duplicate')
+      if (ctx.schemaType === 'siteSettings' || ctx.schemaType === 'bookingSettings') {
+        return prev.filter(a => a.action !== 'duplicate' && a.action !== 'delete')
+      }
+      return prev
+    }
   }
 })
