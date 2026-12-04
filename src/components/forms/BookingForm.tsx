@@ -392,15 +392,15 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
                   onClick={() => set('slotKey', s.key)}
                   style={{ rotate: `${[-0.8, 0.6, -0.4][i % 3]}deg` }}
                   className={cn(
-                    'plank flex min-h-[4.6rem] flex-col items-start justify-center px-4 py-3 text-start transition-transform',
-                    selected && 'plank-sea ring-4 ring-[#1f8fae]/35',
+                    'plank plank-navy flex min-h-[4.6rem] flex-col items-start justify-center px-4 py-3 text-start transition-transform',
+                    selected && 'plank-rust ring-4 ring-[#b48a4a]/45',
                     s.open ? 'hover:-translate-y-0.5' : 'cursor-not-allowed opacity-45 grayscale'
                   )}
                 >
                   <span className='display text-2xl leading-tight' dir={locale === 'ar' ? 'rtl' : 'ltr'}>
                     {slotName(s, locale)}
                   </span>
-                  <span className='mt-0.5 text-sm font-medium text-[#fff4e2]/90'>{info}</span>
+                  <span className='mt-0.5 text-sm font-medium text-cream/85'>{info}</span>
                 </button>
               )
             })}

@@ -3,7 +3,7 @@ import { brand, findUs, links, localePath, placeholders, t } from '@/src/content
 import type { SiteSettings } from '@/src/libs/apis'
 import SectionLabel from '../components/ui/SectionLabel'
 import ContactForm from '../components/forms/ContactForm'
-import { ArrowIcon, ClockIcon, FacebookIcon, InstagramIcon, PhoneIcon, PinIcon, UsersIcon } from '../components/ui/Icons'
+import { ArrowIcon, ClockIcon, WaveIcon, FacebookIcon, InstagramIcon, PhoneIcon, PinIcon, UsersIcon } from '../components/ui/Icons'
 import { cn } from '@/src/libs/utils'
 
 /** "Follow the arrow to Farsha": signpost links (from the real sign) + venue info + contact form. */
@@ -14,10 +14,10 @@ export default function FindUs({ locale, settings }: { locale: Locale; settings:
   const maps = settings.mapUrl || links.maps
 
   const arrows = [
-    { href: links.instagram, label: t(findUs.signs.instagram, locale), icon: InstagramIcon, cls: 'plaque', external: true },
+    { href: links.instagram, label: t(findUs.signs.instagram, locale), icon: InstagramIcon, cls: 'plank plank-navy', external: true },
     { href: maps, label: t(findUs.signs.maps, locale), icon: PinIcon, cls: 'plank', external: true },
-    { href: links.facebook, label: t(findUs.signs.facebook, locale), icon: FacebookIcon, cls: 'plank plank-sea', external: true },
-    { href: localePath(locale, '/reservations'), label: t(findUs.signs.beach, locale), icon: ArrowIcon, cls: 'bg-ember text-cream', external: false }
+    { href: links.facebook, label: t(findUs.signs.facebook, locale), icon: FacebookIcon, cls: 'plank plank-navy', external: true },
+    { href: localePath(locale, '/reservations'), label: t(findUs.signs.beach, locale), icon: WaveIcon, cls: 'plank plank-rust', external: false }
   ]
 
   return (
@@ -32,7 +32,6 @@ export default function FindUs({ locale, settings }: { locale: Locale; settings:
           <div>
             {/* Signpost */}
             <div className='relative ps-6 sm:ps-10'>
-              <span aria-hidden className='absolute inset-y-[-1rem] start-8 w-4 rounded-sm bg-[#5b3a20] shadow-[inset_-3px_0_0_rgb(0_0_0/0.25)] sm:start-14' style={{ backgroundImage: "url('/textures/wood.webp')", backgroundSize: '512px 256px' }} />
               <ul className='relative space-y-5'>
                 {arrows.map((a, i) => {
                   const Icon = a.icon
@@ -43,12 +42,12 @@ export default function FindUs({ locale, settings }: { locale: Locale; settings:
                         {...(a.external ? { target: '_blank', rel: 'noreferrer' } : {})}
                         className={cn(
                           a.cls,
-                          'group relative flex w-fit min-w-[15rem] items-center gap-3 py-3.5 ps-5 pe-12 text-2xl transition-transform hover:translate-x-1.5 rtl:hover:-translate-x-1.5 sm:text-3xl',
-                          '[clip-path:polygon(0_0,calc(100%-1.6rem)_0,100%_50%,calc(100%-1.6rem)_100%,0_100%)] rtl:[clip-path:polygon(1.6rem_0,100%_0,100%_100%,1.6rem_100%,0_50%)]'
+                          'group relative flex w-fit min-w-[16rem] items-center gap-3 px-6 py-3.5 text-2xl transition-transform hover:translate-x-1.5 rtl:hover:-translate-x-1.5 sm:text-3xl'
                         )}
                       >
-                        <Icon width={26} height={26} className={a.icon === ArrowIcon ? 'rtl:-scale-x-100' : ''} />
-                        <span className='display'>{a.label}</span>
+                        <Icon width={26} height={26} />
+                        <span className='display pe-4'>{a.label}</span>
+                        <ArrowIcon width={22} height={22} aria-hidden className='ms-auto shrink-0 opacity-85 rtl:-scale-x-100' />
                       </a>
                     </li>
                   )

@@ -4,7 +4,7 @@ import PauseOffscreen from '../components/motion/PauseOffscreen'
 const styles = [
   'plank -rotate-1',
   'plaque plaque-screws rotate-1 px-8',
-  'plank plank-sea rotate-[0.6deg]',
+  'plank plank-rust rotate-[0.6deg]',
   'bg-bone text-[#2a1c14] -rotate-[0.8deg] shadow-[0_10px_20px_-12px_rgb(0_0_0/0.6)]',
   'plank rotate-[1.2deg]',
   'plaque plaque-screws -rotate-1 px-8',
