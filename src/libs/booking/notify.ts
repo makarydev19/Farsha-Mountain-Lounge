@@ -8,7 +8,9 @@
  *  - Telegram (Bot API)                TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
  *  - Google Sheets (Apps Script hook)  GOOGLE_SHEETS_WEBHOOK_URL [+ GOOGLE_SHEETS_WEBHOOK_SECRET]
  *  - Your own webhook (e.g. n8n → WhatsApp Cloud API)  BOOKING_WEBHOOK_URL [+ BOOKING_WEBHOOK_SECRET]
+ *  - Guest confirmation email (Gmail SMTP)             GMAIL_USER + GMAIL_APP_PASSWORD (only when the guest gave an email)
  */
+import nodemailer from 'nodemailer'
 import { siteUrl } from '@/src/libs/metadata'
 import { whatsappLink } from './logic'
 
@@ -27,8 +29,11 @@ export type BookingNotice = {
   slotFill?: string
   /** The guest cancelled with their link: the spots are free again. */
   cancelled?: boolean
-  /** The day's bookings as .xlsx (base64), attached to the email only. */
+  /** The day's bookings as .xlsx (base64), attached to the supervisor email only. */
   xlsx?: { filename: string; content: string } | null
+  /** Site paths (no origin) of the guest's ticket and cancel pages, for the guest email. */
+  ticketPath?: string
+  cancelPath?: string
 }
 
 const TIMEOUT_MS = 6000
@@ -170,9 +175,40 @@ async function sendWebhook(b: BookingNotice) {
   return 'sent'
 }
 
+/** Guest confirmation / cancellation, in the guest's language, from your Gmail (App Password, not the real password). */
+async function sendGuestEmail(b: BookingNotice) {
+  const user = env('GMAIL_USER')
+  const pass = env('GMAIL_APP_PASSWORD')
+  if (!user || !pass || !b.email) return 'skipped'
+  const ar = b.locale === 'ar'
+  const origin = siteUrl.replace(/\/$/, '')
+  const day = new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${b.date}T00:00:00Z`)
+  )
+  const L = ar
+    ? { hi: `أهلاً ${b.name}،`, ok: 'حجزك في بيتش فرشة اتأكد.', gone: 'حجزك في بيتش فرشة اتلغى. نتمنى نشوفك مرة تانية!', ref: 'كود الحجز', day: 'اليوم', time: 'الميعاد', persons: 'عدد الأشخاص', ticket: 'افتح تذكرتك', cancel: 'مش هتقدر تيجي؟ الغي الحجز', gate: 'ورّي التذكرة أو كود الحجز على الباب. رسوم الدخول بتتدفع على البيتش.', subject: b.cancelled ? `اتلغى حجزك ${b.ref}` : `تذكرة البيتش ${b.ref}` }
+    : { hi: `Hi ${b.name},`, ok: 'Your Farsha beach booking is confirmed.', gone: 'Your Farsha beach booking has been cancelled. We hope to see you another time!', ref: 'Reference', day: 'Day', time: 'Time', persons: 'Persons', ticket: 'Open your ticket', cancel: 'Can’t make it? Cancel this booking', gate: 'Show the ticket or reference at the gate. The entrance fee is paid at the beach.', subject: b.cancelled ? `Booking ${b.ref} cancelled` : `Your Farsha beach ticket ${b.ref}` }
+  const rows: [string, string][] = [[L.ref, b.ref], [L.day, day], [L.time, b.slotLabel], [L.persons, String(b.persons)]]
+  const link = (path: string, label: string) => `<p style="margin:14px 0"><a href="${origin}${path}" style="color:#1f7f9a;font-weight:600">${escapeHtml(label)}</a></p>`
+  const html = `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#2a1c14;max-width:520px">
+    <p>${escapeHtml(L.hi)}</p><p><strong>${escapeHtml(b.cancelled ? L.gone : L.ok)}</strong></p>
+    <table style="border-collapse:collapse;margin:12px 0">${rows
+      .map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#7a6a5c">${escapeHtml(k)}</td><td style="padding:4px 0;font-weight:600" dir="auto">${escapeHtml(v)}</td></tr>`)
+      .join('')}</table>
+    ${!b.cancelled && b.ticketPath ? link(b.ticketPath, L.ticket) : ''}
+    ${!b.cancelled ? `<p style="color:#7a6a5c">${escapeHtml(L.gate)}</p>` : ''}
+    ${!b.cancelled && b.cancelPath ? link(b.cancelPath, L.cancel) : ''}
+    <p style="margin-top:24px">Farsha Mountain Lounge · Sharm El-Sheikh</p></div>`
+  const text = [L.hi, b.cancelled ? L.gone : L.ok, ...rows.map(([k, v]) => `${k}: ${v}`), ...(!b.cancelled && b.ticketPath ? [`${L.ticket}: ${origin}${b.ticketPath}`] : []), ...(!b.cancelled && b.cancelPath ? [`${L.cancel}: ${origin}${b.cancelPath}`] : [])].join('\n')
+
+  const transport = nodemailer.createTransport({ service: 'gmail', auth: { user, pass }, connectionTimeout: TIMEOUT_MS, greetingTimeout: TIMEOUT_MS, socketTimeout: TIMEOUT_MS })
+  await transport.sendMail({ from: { name: 'Farsha Beach', address: user }, to: b.email, subject: L.subject, text, html })
+  return 'sent'
+}
+
 /** Runs every configured channel in parallel. Never throws. */
 export async function notifyNewBooking(b: BookingNotice) {
-  const channels = { email: sendEmail, whatsapp: sendWhatsApp, telegram: sendTelegram, sheet: appendSheet, webhook: sendWebhook }
+  const channels = { email: sendEmail, whatsapp: sendWhatsApp, telegram: sendTelegram, sheet: appendSheet, webhook: sendWebhook, guest: sendGuestEmail }
   const names = Object.keys(channels) as (keyof typeof channels)[]
   const results = await Promise.allSettled(names.map(n => channels[n](b)))
   const summary: Record<string, string> = {}

@@ -205,3 +205,21 @@ test('cancel is allowed until the slot starts (Cairo time)', () => {
   assert.equal(cancelTooLate('2026-12-02', '15:00', now), false)
   assert.equal(cancelTooLate('2026-12-02', '12:00', now), true)
 })
+
+/* ── Ticket calendar ─────────────────────────────────────────────────────── */
+import { bookingLinkPath, cairoToUtc, googleCalendarUrl, icsFile } from '../src/libs/booking/calendar.ts'
+
+test('Sharm time → UTC follows Egypt winter (+2) and summer (+3) time', () => {
+  assert.equal(cairoToUtc('2026-12-06', '09:00').toISOString(), '2026-12-06T07:00:00.000Z')
+  assert.equal(cairoToUtc('2026-07-15', '09:00').toISOString(), '2026-07-15T06:00:00.000Z')
+})
+
+test('calendar files: right times, escaped text, overnight slots end the next day', () => {
+  const e = { ref: 'FB-AAA', date: '2026-12-06', start: '21:00', end: '01:00', persons: 2, title: 'Farsha Beach, night', url: 'https://x.test/t' }
+  const ics = icsFile(e, new Date('2026-12-01T00:00:00Z'))
+  assert.match(ics, /DTSTART:20261206T190000Z/)
+  assert.match(ics, /DTEND:20261206T230000Z/)
+  assert.match(ics, /SUMMARY:Farsha Beach\\, night/)
+  assert.match(googleCalendarUrl(e), /dates=20261206T190000Z%2F20261206T230000Z/)
+  assert.equal(bookingLinkPath('ar', 'ticket', 'id', 'a&b'), '/ar/reservations/ticket?b=id&t=a%26b')
+})

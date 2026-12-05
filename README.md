@@ -51,6 +51,7 @@ None of these are needed for a build. Without them, the site still renders: revi
 | `CALLMEBOT_WHATSAPP_PHONE` / `CALLMEBOT_API_KEY` | Optional WhatsApp message to the supervisor via CallMeBot (free, personal use) |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Optional Telegram message to the supervisor (free bot) |
 | `GOOGLE_SHEETS_WEBHOOK_URL` / `GOOGLE_SHEETS_WEBHOOK_SECRET` | Optional: append every booking to a Google Sheet (Apps Script web app) |
+| `GMAIL_USER` / `GMAIL_APP_PASSWORD` | Optional: email each guest their ticket (and a note if they cancel) from this Gmail account. Use a Google **App Password**, not the account password |
 | `BOOKING_WEBHOOK_URL` / `BOOKING_WEBHOOK_SECRET` | Optional: POST every booking and cancellation as JSON to your own webhook, e.g. n8n → WhatsApp (see `docs/n8n/README.md`). Secret is sent in the `X-Farsha-Secret` header |
 
 Each notification channel runs only when its variables are set, and a failing channel never fails the booking. Setup steps for every channel are in [`docs/beach-bookings.md`](./docs/beach-bookings.md).

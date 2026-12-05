@@ -402,9 +402,25 @@ export const booking = {
   bookAnother: { en: 'Book another day', ar: 'احجز يوم تاني' },
   // Cancel link (success screen) and the /reservations/cancel page
   cancelLink: { en: 'Can’t make it? Cancel this booking', ar: 'مش هتقدر تيجي؟ الغي الحجز ده' },
-  cancelCopy: { en: 'Copy link', ar: 'انسخ اللينك' },
   cancelCopied: { en: 'Link copied', ar: 'اللينك اتنسخ' },
-  cancelSave: { en: 'Save this link: it lets you cancel online until your time starts.', ar: 'احفظ اللينك ده: تقدر تلغي بيه أونلاين لحد ما ميعادك يبدأ.' },
+  cancelSave: {
+    en: 'Keep the ticket link: you can reopen your ticket, or cancel online until your time starts.',
+    ar: 'احفظ لينك التذكرة: تقدر تفتح تذكرتك تاني، أو تلغي أونلاين لحد ما ميعادك يبدأ.'
+  },
+  // Ticket (success screen, /reservations/ticket, guest email)
+  ticketMeta: { en: 'Your beach ticket', ar: 'تذكرة البيتش بتاعتك' },
+  ticketTitle: { en: 'Beach ticket', ar: 'تذكرة البيتش' },
+  ticketDay: { en: 'Day', ar: 'اليوم' },
+  ticketTime: { en: 'Time', ar: 'الميعاد' },
+  ticketName: { en: 'Name', ar: 'الاسم' },
+  ticketGate: { en: 'Show this ticket at the gate.', ar: 'ورّي التذكرة دي على الباب.' },
+  ticketCancelled: { en: 'Cancelled', ar: 'ملغي' },
+  ticketInvalid: { en: 'This ticket link isn’t valid. Check the link, or message us with your reference.', ar: 'لينك التذكرة ده مش صحيح. راجع اللينك، أو ابعتلنا ومعاك كود الحجز.' },
+  ticketEmailed: { en: 'We also emailed your ticket to {email}.', ar: 'وبعتنالك التذكرة كمان على {email}.' },
+  ticketLinkCopy: { en: 'Copy ticket link', ar: 'انسخ لينك التذكرة' },
+  saveImage: { en: 'Save as image', ar: 'احفظ كصورة' },
+  addGoogle: { en: 'Google Calendar', ar: 'تقويم جوجل' },
+  addIcs: { en: 'Apple / Outlook calendar', ar: 'تقويم آبل / أوتلوك' },
   cancelMeta: { en: 'Cancel a booking', ar: 'إلغاء حجز' },
   cancelTitle: { en: 'Cancel your booking?', ar: 'تلغي حجزك؟' },
   cancelBody: { en: 'Your sun beds go back to other guests. This can’t be undone.', ar: 'الشيزلونجات هترجع لضيوف تانيين. الإلغاء مينفعش يرجع.' },

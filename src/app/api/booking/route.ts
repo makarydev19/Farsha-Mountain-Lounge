@@ -4,6 +4,7 @@ import { sanityWriteClient } from '@/src/libs/sanity'
 import { bookingRef, checkBookable, overCapacity, validateBookingInput } from '@/src/libs/booking/logic'
 import { LIMITS, bookingSecret, dayXlsxAttachment, getAvailability, hasDuplicate, rateLimited, recentBookingCounts, slotBookingsInOrder } from '@/src/libs/booking/server'
 import { cancelToken, hashIp } from '@/src/libs/booking/token'
+import { bookingLinkPath } from '@/src/libs/booking/calendar'
 import { notifyNewBooking } from '@/src/libs/booking/notify'
 
 export const dynamic = 'force-dynamic'
@@ -109,7 +110,10 @@ export async function POST(req: NextRequest) {
       locale,
       createdAt,
       slotFill: `${bookedNow} / ${slot.capacity}`,
-      xlsx: process.env.RESEND_API_KEY ? await dayXlsxAttachment(input.date) : null
+      xlsx: process.env.RESEND_API_KEY ? await dayXlsxAttachment(input.date) : null,
+      ...(secret
+        ? { ticketPath: bookingLinkPath(locale, 'ticket', uuid, cancelToken(uuid, secret)), cancelPath: bookingLinkPath(locale, 'cancel', uuid, cancelToken(uuid, secret)) }
+        : {})
     })
     console.info(`[booking] ${ref} notifications:`, JSON.stringify(sent))
 
@@ -117,6 +121,7 @@ export async function POST(req: NextRequest) {
       {
         ok: true,
         booking: { ref, date: input.date, slotKey: slot.key, persons: input.persons },
+        emailed: sent.guest === 'sent',
         ...(secret ? { cancel: { id: uuid, token: cancelToken(uuid, secret) } } : {})
       },
       201

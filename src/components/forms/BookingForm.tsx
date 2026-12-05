@@ -3,7 +3,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { L, Locale } from '@/src/content/site'
-import { booking as copy, links, localePath, reservations, t } from '@/src/content/site'
+import { booking as copy, links, reservations, t } from '@/src/content/site'
+import { bookingLinkPath } from '@/src/libs/booking/calendar'
+import BookingTicket, { type TicketData } from '../booking/BookingTicket'
 import type { AvailabilityPayload, DayAvailability, FieldError, SlotAvailability } from '@/src/libs/booking/logic'
 import { normalizePhone } from '@/src/libs/booking/logic'
 import { cn } from '@/src/libs/utils'
@@ -11,7 +13,7 @@ import { ArrowIcon, InstagramIcon, FacebookIcon, PhoneIcon, UsersIcon } from '..
 
 type Field = 'name' | 'phone' | 'email' | 'note' | 'date' | 'slotKey' | 'persons'
 type Avail = { status: 'loading' } | { status: 'offline' } | { status: 'ready'; data: AvailabilityPayload }
-type Done = { ref: string; date: string; slot: string; persons: number; cancelUrl?: string }
+type Done = { ticket: TicketData; ticketUrl?: string; cancelUrl?: string; emailed?: string }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const fill = (s: L, locale: Locale, vars: Record<string, string | number>) =>
@@ -210,10 +212,13 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
       })
       const body = await res.json().catch(() => ({}))
       if (res.ok && body.ok) {
-        const cancelUrl = body.cancel
-          ? `${localePath(locale, '/reservations/cancel')}?b=${encodeURIComponent(body.cancel.id)}&t=${encodeURIComponent(body.cancel.token)}`
-          : undefined
-        setDone({ ref: body.booking.ref, date, slot: slot ? slotName(slot, locale) : '', persons, cancelUrl })
+        const link = (kind: 'ticket' | 'cancel') => (body.cancel ? bookingLinkPath(locale, kind, body.cancel.id, body.cancel.token) : undefined)
+        setDone({
+          ticket: { ref: body.booking.ref, date, start: slot?.start ?? '', end: slot?.end ?? '', label: slot ? slotName(slot, locale) : '', persons, name: name.trim() },
+          ticketUrl: link('ticket'),
+          cancelUrl: link('cancel'),
+          emailed: body.emailed ? email.trim() : undefined
+        })
         setValues(prev => ({ name: prev.name, phone: prev.phone, email: prev.email }))
         setReload(r => r + 1)
         toast.success(t(copy.doneTitle, locale))
@@ -267,39 +272,12 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
 
   if (done) {
     return (
-      <div className='tape relative rounded-md bg-bone px-5 pt-10 pb-8 text-center text-[#2a1c14] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-10' role='status'>
-        <p className='hand text-3xl text-[#c2410c]'>{t(copy.doneTitle, locale)}</p>
-        <p className='eyebrow mt-6 opacity-70'>{t(copy.doneRef, locale)}</p>
-        <p className='display mt-1 text-5xl tracking-wide sm:text-6xl' dir='ltr'>
-          {done.ref}
-        </p>
-        <p className='mt-5 text-lg font-semibold'>
-          <bdi>{dayFmt(done.date, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</bdi>{sep}<bdi>{done.slot}</bdi>
-              {sep}
-          <bdi>{num(done.persons, locale)}</bdi> <UsersIcon width={18} height={18} className='inline align-[-3px]' />
-        </p>
-        <p className='mx-auto mt-3 max-w-md leading-relaxed'>{t(copy.doneBody, locale)}</p>
-        <p className='mx-auto mt-2 max-w-md text-sm leading-relaxed opacity-80'>{t(copy.doneChange, locale)}</p>
-        {done.cancelUrl && (
-          <p className='mx-auto mt-4 max-w-md text-sm leading-relaxed'>
-            <a href={done.cancelUrl} className='font-semibold underline decoration-2 underline-offset-4'>
-              {t(copy.cancelLink, locale)}
-            </a>
-            <button
-              type='button'
-              onClick={() =>
-                navigator.clipboard
-                  ?.writeText(new URL(done.cancelUrl!, location.origin).href)
-                  .then(() => toast.success(t(copy.cancelCopied, locale)))
-                  .catch(() => undefined)
-              }
-              className='ms-3 rounded border border-current px-2 py-0.5 text-xs font-semibold'
-            >
-              {t(copy.cancelCopy, locale)}
-            </button>
-            <span className='mt-1 block opacity-75'>{t(copy.cancelSave, locale)}</span>
-          </p>
-        )}
+      <div className='text-center' role='status'>
+        <p className='hand text-4xl text-[#c2410c]'>{t(copy.doneTitle, locale)}</p>
+        <p className='mx-auto mt-2 mb-6 max-w-md leading-relaxed'>{t(copy.doneBody, locale)}</p>
+        <BookingTicket data={done.ticket} locale={locale} ticketUrl={done.ticketUrl} cancelUrl={done.cancelUrl} />
+        {done.emailed && <p className='mx-auto mt-4 max-w-md text-sm leading-relaxed'>{fill(copy.ticketEmailed, locale, { email: done.emailed })}</p>}
+        <p className='mx-auto mt-3 max-w-md text-sm leading-relaxed opacity-80'>{t(copy.doneChange, locale)}</p>
         <button type='button' onClick={() => setDone(null)} className='btn mt-7 bg-navy text-cream'>
           {t(copy.bookAnother, locale)}
         </button>

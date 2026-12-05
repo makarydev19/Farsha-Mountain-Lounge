@@ -103,6 +103,8 @@ export type CancelView = {
   email?: string
   note?: string
   locale?: 'en' | 'ar'
+  /** From the current slot settings, for the ticket (falls back to the stored English label). */
+  slot?: { start?: string; end?: string; labelEn?: string; labelAr?: string } | null
   tooLate: boolean
 }
 
@@ -110,7 +112,8 @@ export type CancelView = {
 export async function getBookingForCancel(id: unknown, token: unknown): Promise<CancelView | null> {
   if (!sanityWriteClient || !validCancelToken(id, token, bookingSecret())) return null
   const doc = await sanityWriteClient.fetch<Omit<CancelView, 'tooLate'> | null>(
-    `*[_id == $id][0]{ _id, ref, status, date, slotLabel, slotStart, persons, name, phone, email, note, locale }`,
+    `*[_id == $id][0]{ _id, ref, status, date, slotKey, slotLabel, slotStart, persons, name, phone, email, note, locale,
+      "slot": *[_id == "bookingSettings"][0].slots[_key == ^.slotKey][0]{ start, end, labelEn, labelAr } }`,
     { id: `booking.${id}` },
     NO_STORE
   )
