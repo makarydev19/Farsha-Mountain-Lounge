@@ -7,6 +7,7 @@
  *  - WhatsApp (CallMeBot)              CALLMEBOT_WHATSAPP_PHONE + CALLMEBOT_API_KEY
  *  - Telegram (Bot API)                TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
  *  - Google Sheets (Apps Script hook)  GOOGLE_SHEETS_WEBHOOK_URL [+ GOOGLE_SHEETS_WEBHOOK_SECRET]
+ *  - Your own webhook (e.g. n8n → WhatsApp Cloud API)  BOOKING_WEBHOOK_URL [+ BOOKING_WEBHOOK_SECRET]
  */
 import { siteUrl } from '@/src/libs/metadata'
 import { whatsappLink } from './logic'
@@ -138,9 +139,37 @@ async function appendSheet(b: BookingNotice) {
   return 'sent'
 }
 
+/** Generic JSON webhook (n8n, Make, your own server). The secret goes in the X-Farsha-Secret header. */
+async function sendWebhook(b: BookingNotice) {
+  const url = env('BOOKING_WEBHOOK_URL')
+  if (!url) return 'skipped'
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Farsha-Secret': env('BOOKING_WEBHOOK_SECRET') ?? '' },
+    body: JSON.stringify({
+      event: b.cancelled ? 'booking.cancelled' : 'booking.created',
+      ref: b.ref,
+      date: b.date,
+      dateText: prettyDate(b.date),
+      slot: b.slotLabel,
+      persons: b.persons,
+      name: b.name,
+      phone: b.phone,
+      email: b.email ?? '',
+      note: b.note ?? '',
+      slotFill: b.slotFill ?? '',
+      createdAt: b.createdAt,
+      text: noticeLines(b).join('\n')
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS)
+  })
+  await ok(res, 'Webhook')
+  return 'sent'
+}
+
 /** Runs every configured channel in parallel. Never throws. */
 export async function notifyNewBooking(b: BookingNotice) {
-  const channels = { email: sendEmail, whatsapp: sendWhatsApp, telegram: sendTelegram, sheet: appendSheet }
+  const channels = { email: sendEmail, whatsapp: sendWhatsApp, telegram: sendTelegram, sheet: appendSheet, webhook: sendWebhook }
   const names = Object.keys(channels) as (keyof typeof channels)[]
   const results = await Promise.allSettled(names.map(n => channels[n](b)))
   const summary: Record<string, string> = {}

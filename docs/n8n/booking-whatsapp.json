@@ -1,0 +1,41 @@
+{
+  "name": "Farsha beach booking → WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "farsha-booking",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "5b0f6a3e-1d2c-4b7a-9f10-000000000001",
+      "name": "Booking from website",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "farsha-booking"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/PHONE_NUMBER_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: 'SUPERVISOR_NUMBER', type: 'template', template: { name: 'farsha_booking_alert', language: { code: 'en' }, components: [{ type: 'body', parameters: [ { type: 'text', text: ($json.body.event === 'booking.cancelled' ? 'CANCELLED ' : 'New booking ') + $json.body.ref }, { type: 'text', text: $json.body.dateText }, { type: 'text', text: $json.body.slot }, { type: 'text', text: String($json.body.persons) }, { type: 'text', text: $json.body.name }, { type: 'text', text: $json.body.phone } ] }] } }) }}",
+        "options": {}
+      },
+      "id": "5b0f6a3e-1d2c-4b7a-9f10-000000000002",
+      "name": "Send WhatsApp to supervisor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 0]
+    }
+  ],
+  "connections": {
+    "Booking from website": { "main": [[{ "node": "Send WhatsApp to supervisor", "type": "main", "index": 0 }]] }
+  },
+  "settings": {}
+}
