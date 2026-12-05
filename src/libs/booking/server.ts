@@ -73,8 +73,9 @@ export async function slotBookingsInOrder(date: string, slotKey: string) {
 /** Signs cancel links and salts IP hashes. NEXTAUTH_SECRET already exists on every deploy. */
 export const bookingSecret = () => process.env.NEXTAUTH_SECRET?.trim() ?? ''
 
-/** Max bookings per 24 h. Counted in Sanity, so it holds across serverless instances. */
-export const LIMITS = { phone: 3, ip: 6 }
+/** Max bookings per 24 h. Counted in Sanity, so it holds across serverless instances.
+ *  The IP limit is loose on purpose: hotel Wi-Fi and mobile carriers put many guests behind one IP. */
+export const LIMITS = { phone: 5, ip: 20 }
 
 /** Bookings made in the last 24 h from this phone or this connection. Cancelled ones count too, so book → cancel can't reset it. */
 export async function recentBookingCounts(phone: string, ipHash: string): Promise<{ phone: number; ip: number }> {

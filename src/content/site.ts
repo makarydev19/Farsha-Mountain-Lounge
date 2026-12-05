@@ -392,6 +392,7 @@ export const booking = {
   errDuplicate: { en: 'You already have a booking with this number at that time. See you there!', ar: 'عندك حجز بالرقم ده في نفس الميعاد. مستنيينك!' },
   errTooFast: { en: 'That was quick! Please check your details and press the button again.', ar: 'بسرعة كده؟ راجع بياناتك ودوس تاني.' },
   errRate: { en: 'Too many bookings from this connection. Please try again in a few minutes or message us.', ar: 'حجوزات كتير من نفس الاتصال. جرّب كمان شوية أو ابعتلنا.' },
+  errLimit: { en: 'This number has made a lot of bookings today. To book more, message us on Instagram or WhatsApp.', ar: 'الرقم ده عمل حجوزات كتير النهارده. لو عايز تحجز أكتر، ابعتلنا على إنستجرام أو واتساب.' },
   errServer: { en: "We couldn't save your booking just now. Please try again, or book on Instagram or WhatsApp.", ar: 'معرفناش نسجّل حجزك دلوقتي. جرّب تاني، أو احجز على إنستجرام أو واتساب.' },
   // Success
   doneTitle: { en: 'You are booked!', ar: 'حجزك اتسجّل!' },
@@ -401,6 +402,8 @@ export const booking = {
   bookAnother: { en: 'Book another day', ar: 'احجز يوم تاني' },
   // Cancel link (success screen) and the /reservations/cancel page
   cancelLink: { en: 'Can’t make it? Cancel this booking', ar: 'مش هتقدر تيجي؟ الغي الحجز ده' },
+  cancelCopy: { en: 'Copy link', ar: 'انسخ اللينك' },
+  cancelCopied: { en: 'Link copied', ar: 'اللينك اتنسخ' },
   cancelSave: { en: 'Save this link: it lets you cancel online until your time starts.', ar: 'احفظ اللينك ده: تقدر تلغي بيه أونلاين لحد ما ميعادك يبدأ.' },
   cancelMeta: { en: 'Cancel a booking', ar: 'إلغاء حجز' },
   cancelTitle: { en: 'Cancel your booking?', ar: 'تلغي حجزك؟' },

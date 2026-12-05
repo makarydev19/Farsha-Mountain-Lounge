@@ -169,6 +169,8 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
         return t(copy.errTooFast, locale)
       case 'rate_limited':
         return t(copy.errRate, locale)
+      case 'limit_reached':
+        return t(copy.errLimit, locale)
       case 'too_many':
         return fill(copy.errPersons, locale, { n: num(extra.maxPersons ?? maxPersons, locale) })
       default:
@@ -283,6 +285,18 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
             <a href={done.cancelUrl} className='font-semibold underline decoration-2 underline-offset-4'>
               {t(copy.cancelLink, locale)}
             </a>
+            <button
+              type='button'
+              onClick={() =>
+                navigator.clipboard
+                  ?.writeText(new URL(done.cancelUrl!, location.origin).href)
+                  .then(() => toast.success(t(copy.cancelCopied, locale)))
+                  .catch(() => undefined)
+              }
+              className='ms-3 rounded border border-current px-2 py-0.5 text-xs font-semibold'
+            >
+              {t(copy.cancelCopy, locale)}
+            </button>
             <span className='mt-1 block opacity-75'>{t(copy.cancelSave, locale)}</span>
           </p>
         )}

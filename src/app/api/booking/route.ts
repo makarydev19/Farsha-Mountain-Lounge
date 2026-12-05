@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
   // Honeypot: real guests never see or fill this field. Pretend success so bots learn nothing.
   if (typeof body.website === 'string' && body.website.trim() !== '') {
-    return json({ ok: true, booking: { ref: 'FB-000000' } }, 201)
+    return json({ ok: true, booking: { ref: 'FB-000000' }, cancel: { id: randomUUID(), token: 'x'.repeat(32) } }, 201)
   }
   // Humans take more than a couple of seconds to fill the form.
   const elapsed = Number(body.elapsedMs)
@@ -55,7 +55,11 @@ export async function POST(req: NextRequest) {
 
   try {
     const recent = await recentBookingCounts(input.phone, ipHash)
-    if (recent.phone >= LIMITS.phone || recent.ip >= LIMITS.ip) return json({ error: 'rate_limited' }, 429)
+    // No IP header = one shared bucket for everyone, so only the phone limit applies then.
+    if (recent.phone >= LIMITS.phone || (ip !== 'unknown' && recent.ip >= LIMITS.ip)) {
+      console.warn(`[booking] 24h limit hit: phone ${recent.phone}/${LIMITS.phone}, ip ${recent.ip}/${LIMITS.ip}`)
+      return json({ error: 'limit_reached' }, 429)
+    }
     if (await hasDuplicate(input.phone, input.date, input.slotKey)) return json({ error: 'duplicate' }, 409)
 
     const uuid = randomUUID()
