@@ -111,6 +111,10 @@ function doPost(e) {
 
 ---
 
+## Email with the day's Excel sheet
+
+When `RESEND_API_KEY` and `BOOKING_NOTIFY_EMAIL` are set, every new booking and every guest cancellation emails the supervisor with **`farsha-beach-bookings-<date>.xlsx` attached**: all bookings for that day, grouped by time slot, cancelled ones struck through, with totals per slot. Same layout as the Studio "Download Excel" button. If building the file fails, the email still goes out without it.
+
 ## Guest cancel link and spam limits
 
 - After booking, the success screen shows **"Can't make it? Cancel this booking"**. The link (`/reservations/cancel?b=…&t=…`) is signed with `NEXTAUTH_SECRET`, opens a confirm page, and only cancels after the guest presses the button. It works until the slot starts (Cairo time). The booking is set to **Cancelled** (never deleted), and the supervisor gets a "CANCELLED" message on every channel; the Google Sheet gets a row with "CANCELLED ·" before the name.

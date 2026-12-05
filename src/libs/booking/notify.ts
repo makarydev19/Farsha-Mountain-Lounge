@@ -27,6 +27,8 @@ export type BookingNotice = {
   slotFill?: string
   /** The guest cancelled with their link: the spots are free again. */
   cancelled?: boolean
+  /** The day's bookings as .xlsx (base64), attached to the email only. */
+  xlsx?: { filename: string; content: string } | null
 }
 
 const TIMEOUT_MS = 6000
@@ -76,7 +78,8 @@ async function sendEmail(b: BookingNotice) {
       html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6">${lines
         .map((l, i) => (i === 0 ? `<h2 style="margin:0 0 8px">${escapeHtml(l)}</h2>` : `<div>${escapeHtml(l)}</div>`))
         .join('')}</div>`,
-      ...(b.email ? { reply_to: b.email } : {})
+      ...(b.email ? { reply_to: b.email } : {}),
+      ...(b.xlsx ? { attachments: [b.xlsx] } : {})
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS)
   })

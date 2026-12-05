@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { sanityWriteClient } from '@/src/libs/sanity'
 import { bookingRef, checkBookable, overCapacity, validateBookingInput } from '@/src/libs/booking/logic'
-import { LIMITS, bookingSecret, getAvailability, hasDuplicate, rateLimited, recentBookingCounts, slotBookingsInOrder } from '@/src/libs/booking/server'
+import { LIMITS, bookingSecret, dayXlsxAttachment, getAvailability, hasDuplicate, rateLimited, recentBookingCounts, slotBookingsInOrder } from '@/src/libs/booking/server'
 import { cancelToken, hashIp } from '@/src/libs/booking/token'
 import { notifyNewBooking } from '@/src/libs/booking/notify'
 
@@ -108,7 +108,8 @@ export async function POST(req: NextRequest) {
       note: input.note,
       locale,
       createdAt,
-      slotFill: `${bookedNow} / ${slot.capacity}`
+      slotFill: `${bookedNow} / ${slot.capacity}`,
+      xlsx: process.env.RESEND_API_KEY ? await dayXlsxAttachment(input.date) : null
     })
     console.info(`[booking] ${ref} notifications:`, JSON.stringify(sent))
 

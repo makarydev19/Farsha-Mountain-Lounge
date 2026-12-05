@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { sanityWriteClient } from '@/src/libs/sanity'
-import { getBookingForCancel } from '@/src/libs/booking/server'
+import { dayXlsxAttachment, getBookingForCancel } from '@/src/libs/booking/server'
 import { notifyNewBooking } from '@/src/libs/booking/notify'
 
 export const dynamic = 'force-dynamic'
@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
       email: booking.email ?? null,
       note: booking.note ?? null,
       locale: booking.locale === 'ar' ? 'ar' : 'en',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      xlsx: process.env.RESEND_API_KEY ? await dayXlsxAttachment(booking.date) : null
     })
     console.info(`[booking] ${booking.ref} cancelled, notifications:`, JSON.stringify(sent))
     return json({ ok: true })

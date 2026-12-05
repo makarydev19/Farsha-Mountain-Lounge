@@ -5,6 +5,7 @@
  */
 import { sanityWriteClient } from '@/src/libs/sanity'
 import { validCancelToken } from './token'
+import { buildDayXlsx, type ExportBooking } from '@/studio/exportXlsx'
 import {
   type AvailabilityPayload,
   type BookingLite,
@@ -14,7 +15,8 @@ import {
   cairoNow,
   cancelTooLate,
   computeAvailability,
-  normalizeSettings
+  normalizeSettings,
+  slotLabel
 } from './logic'
 
 export const bookingConfigured = () => Boolean(sanityWriteClient)
@@ -113,6 +115,27 @@ export async function getBookingForCancel(id: unknown, token: unknown): Promise<
     NO_STORE
   )
   return doc ? { ...doc, tooLate: cancelTooLate(doc.date, doc.slotStart, cairoNow()) } : null
+}
+
+/** The day's bookings (cancelled ones struck through) as an .xlsx, base64, for the supervisor's email. Null if it fails. */
+export async function dayXlsxAttachment(date: string): Promise<{ filename: string; content: string } | null> {
+  if (!sanityWriteClient) return null
+  try {
+    const data = await sanityWriteClient.fetch<{ settings: RawSettings; bookings: ExportBooking[] }>(
+      `{
+        "settings": *[_id == "bookingSettings"][0]{ enabled, horizonDays, minDaysAhead, maxPersons, slots[]{ _key, start, end, capacity, labelEn, labelAr, active } },
+        "bookings": *[_type == "booking" && _id in path("booking.*") && date == $date]{ ref, status, date, slotKey, slotLabel, slotStart, persons, name, phone, email, note, staffNote, createdAt }
+      }`,
+      { date },
+      NO_STORE
+    )
+    const slots = normalizeSettings(data.settings).slots.map(s => ({ key: s.key, label: slotLabel(s, 'en'), capacity: s.capacity, active: s.active }))
+    const buffer = await buildDayXlsx(date, slots, data.bookings ?? [])
+    return { filename: `farsha-beach-bookings-${date}.xlsx`, content: Buffer.from(buffer as ArrayBuffer).toString('base64') }
+  } catch (error) {
+    console.error('[booking] xlsx attachment failed:', (error as Error).message)
+    return null
+  }
 }
 
 /* ── Tiny in-memory rate limiter (best effort: per server instance) ───────── */

@@ -1,6 +1,6 @@
 /**
- * Builds the day's bookings as an .xlsx in the browser (Studio only). Data comes live from the
- * signed-in editor's Studio client, so no extra credentials or HTTP export route are needed.
+ * Builds the day's bookings as an .xlsx. Used in the browser by the Studio download button, and on the
+ * server for the file attached to each booking email (no browser APIs in buildDayXlsx).
  */
 export type ExportBooking = {
   ref?: string
@@ -48,7 +48,7 @@ const cairoTime = (iso?: string) =>
     ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
     : ''
 
-export async function downloadDayXlsx(date: string, slots: ExportSlot[], bookings: ExportBooking[]) {
+export async function buildDayXlsx(date: string, slots: ExportSlot[], bookings: ExportBooking[]) {
   const mod = await import('exceljs')
   const Workbook = mod.Workbook ?? (mod as unknown as { default: typeof mod }).default.Workbook
   const wb = new Workbook()
@@ -106,7 +106,11 @@ export async function downloadDayXlsx(date: string, slots: ExportSlot[], booking
   const totalRow = ws.addRow({ slot: 'All day', persons: all })
   totalRow.font = { bold: true }
 
-  const buffer = await wb.xlsx.writeBuffer()
+  return wb.xlsx.writeBuffer()
+}
+
+export async function downloadDayXlsx(date: string, slots: ExportSlot[], bookings: ExportBooking[]) {
+  const buffer = await buildDayXlsx(date, slots, bookings)
   const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
