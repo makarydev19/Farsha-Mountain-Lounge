@@ -23,7 +23,9 @@ export type BookingNotice = {
   locale: 'en' | 'ar'
   createdAt: string
   /** e.g. "34 / 40" persons booked in this slot after this booking */
-  slotFill: string
+  slotFill?: string
+  /** The guest cancelled with their link: the spots are free again. */
+  cancelled?: boolean
 }
 
 const TIMEOUT_MS = 6000
@@ -37,10 +39,10 @@ function prettyDate(date: string) {
 
 export function noticeLines(b: BookingNotice): string[] {
   return [
-    `New beach booking ${b.ref}`,
+    b.cancelled ? `CANCELLED beach booking ${b.ref} (spots are free again)` : `New beach booking ${b.ref}`,
     `Date: ${prettyDate(b.date)} (${b.date})`,
     `Time: ${b.slotLabel}`,
-    `Persons: ${b.persons}  (slot now ${b.slotFill})`,
+    `Persons: ${b.persons}${b.slotFill ? `  (slot now ${b.slotFill})` : ''}`,
     `Name: ${b.name}`,
     `Phone: ${b.phone}`,
     `WhatsApp: ${whatsappLink(b.phone)}`,
@@ -68,7 +70,7 @@ async function sendEmail(b: BookingNotice) {
     body: JSON.stringify({
       from: env('BOOKING_EMAIL_FROM') ?? 'Farsha Beach Bookings <onboarding@resend.dev>',
       to: to.split(',').map(s => s.trim()).filter(Boolean),
-      subject: `Beach booking ${b.ref}: ${b.persons} × ${b.slotLabel}, ${prettyDate(b.date)}`,
+      subject: `${b.cancelled ? 'CANCELLED: ' : ''}Beach booking ${b.ref}: ${b.persons} × ${b.slotLabel}, ${prettyDate(b.date)}`,
       text: lines.join('\n'),
       html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6">${lines
         .map((l, i) => (i === 0 ? `<h2 style="margin:0 0 8px">${escapeHtml(l)}</h2>` : `<div>${escapeHtml(l)}</div>`))
@@ -122,7 +124,7 @@ async function appendSheet(b: BookingNotice) {
       ref: b.ref,
       date: b.date,
       slot: b.slotLabel,
-      name: b.name,
+      name: b.cancelled ? `CANCELLED · ${b.name}` : b.name,
       persons: b.persons,
       phone: b.phone,
       email: b.email ?? '',

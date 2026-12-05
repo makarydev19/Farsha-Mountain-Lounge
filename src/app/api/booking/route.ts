@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { sanityWriteClient } from '@/src/libs/sanity'
 import { bookingRef, checkBookable, overCapacity, validateBookingInput } from '@/src/libs/booking/logic'
-import { getAvailability, hasDuplicate, rateLimited, slotBookingsInOrder } from '@/src/libs/booking/server'
+import { LIMITS, bookingSecret, getAvailability, hasDuplicate, rateLimited, recentBookingCounts, slotBookingsInOrder } from '@/src/libs/booking/server'
+import { cancelToken, hashIp } from '@/src/libs/booking/token'
 import { notifyNewBooking } from '@/src/libs/booking/notify'
 
 export const dynamic = 'force-dynamic'
@@ -12,7 +13,7 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 /**
  * Creates a beach booking. No login, no payment.
  * Order: honeypot → rate limit → validation → UNCACHED availability re-check (closed day / full slot)
- * → duplicate check → create under the private `booking.` ID path → over-capacity race check → notify.
+ * → 24 h limit per phone and per IP (stored in Sanity) → duplicate check → create under the private `booking.` ID path → over-capacity race check → notify.
  */
 export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
@@ -26,7 +27,8 @@ export async function POST(req: NextRequest) {
   const elapsed = Number(body.elapsedMs)
   if (Number.isFinite(elapsed) && elapsed >= 0 && elapsed < 2500) return json({ error: 'too_fast' }, 429)
 
-  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
+  // Vercel sets x-real-ip itself and overwrites x-forwarded-for, so neither can be spoofed by the client there.
+  const ip = req.headers.get('x-real-ip') || (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown'
   if (rateLimited(`booking:${ip}`)) return json({ error: 'rate_limited' }, 429)
 
   if (!sanityWriteClient) return json({ error: 'not_configured' }, 503)
@@ -48,7 +50,12 @@ export async function POST(req: NextRequest) {
   if (!gate.ok) return json({ error: gate.code, remaining: gate.remaining ?? 0, maxPersons: settings.maxPersons }, 409)
   const slot = gate.slot
 
+  const secret = bookingSecret()
+  const ipHash = hashIp(ip, secret)
+
   try {
+    const recent = await recentBookingCounts(input.phone, ipHash)
+    if (recent.phone >= LIMITS.phone || recent.ip >= LIMITS.ip) return json({ error: 'rate_limited' }, 429)
     if (await hasDuplicate(input.phone, input.date, input.slotKey)) return json({ error: 'duplicate' }, 409)
 
     const uuid = randomUUID()
@@ -74,6 +81,7 @@ export async function POST(req: NextRequest) {
       note: input.note ?? undefined,
       locale,
       signedInAs: userEmail,
+      ipHash,
       createdAt
     })
 
@@ -85,7 +93,7 @@ export async function POST(req: NextRequest) {
     }
     const bookedNow = ordered.reduce((sum, b) => sum + (Number(b.persons) || 0), 0)
 
-    await notifyNewBooking({
+    const sent = await notifyNewBooking({
       ref,
       date: input.date,
       slotLabel: slot.labelEn,
@@ -98,8 +106,16 @@ export async function POST(req: NextRequest) {
       createdAt,
       slotFill: `${bookedNow} / ${slot.capacity}`
     })
+    console.info(`[booking] ${ref} notifications:`, JSON.stringify(sent))
 
-    return json({ ok: true, booking: { ref, date: input.date, slotKey: slot.key, persons: input.persons } }, 201)
+    return json(
+      {
+        ok: true,
+        booking: { ref, date: input.date, slotKey: slot.key, persons: input.persons },
+        ...(secret ? { cancel: { id: uuid, token: cancelToken(uuid, secret) } } : {})
+      },
+      201
+    )
   } catch (error) {
     console.error('[booking] create failed:', (error as Error).message)
     return json({ error: 'server' }, 500)

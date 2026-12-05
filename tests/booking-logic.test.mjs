@@ -181,3 +181,27 @@ test('bookingRef is short and readable', () => {
   assert.match(ref, /^FB-[2-9A-HJ-NP-Z]{6}$/)
   assert.equal(ref, bookingRef('3f2c9a1b-0000-4000-8000-000000000000'))
 })
+
+/* ── Cancel links ─────────────────────────────────────────────────────────── */
+import { cancelTooLate } from '../src/libs/booking/logic.ts'
+import { cancelToken, hashIp, validCancelToken } from '../src/libs/booking/token.ts'
+
+test('cancel token: only the right id + secret pass', () => {
+  const id = '3f2c1a9e-1b2c-4d5e-8f90-112233445566'
+  const tok = cancelToken(id, 's3cret')
+  assert.equal(validCancelToken(id, tok, 's3cret'), true)
+  assert.equal(validCancelToken(id, tok, 'other'), false)
+  assert.equal(validCancelToken('3f2c1a9e-1b2c-4d5e-8f90-112233445567', tok, 's3cret'), false)
+  assert.equal(validCancelToken(id, tok.slice(1), 's3cret'), false)
+  assert.equal(validCancelToken(id, tok, ''), false)
+  assert.equal(validCancelToken('../drafts.x', tok, 's3cret'), false)
+  assert.notEqual(hashIp('1.2.3.4', 'a'), hashIp('1.2.3.4', 'b'))
+})
+
+test('cancel is allowed until the slot starts (Cairo time)', () => {
+  const now = { date: '2026-12-02', minutes: 12 * 60 }
+  assert.equal(cancelTooLate('2026-12-03', '09:00', now), false)
+  assert.equal(cancelTooLate('2026-12-01', '15:00', now), true)
+  assert.equal(cancelTooLate('2026-12-02', '15:00', now), false)
+  assert.equal(cancelTooLate('2026-12-02', '12:00', now), true)
+})

@@ -4,6 +4,7 @@
  * without a token, and availability must always be read fresh (a closed day stops bookings at once).
  */
 import { sanityWriteClient } from '@/src/libs/sanity'
+import { validCancelToken } from './token'
 import {
   type AvailabilityPayload,
   type BookingLite,
@@ -11,6 +12,7 @@ import {
   type RawSettings,
   addDays,
   cairoNow,
+  cancelTooLate,
   computeAvailability,
   normalizeSettings
 } from './logic'
@@ -66,6 +68,50 @@ export async function slotBookingsInOrder(date: string, slotKey: string) {
     { date, slotKey },
     NO_STORE
   )
+}
+
+/** Signs cancel links and salts IP hashes. NEXTAUTH_SECRET already exists on every deploy. */
+export const bookingSecret = () => process.env.NEXTAUTH_SECRET?.trim() ?? ''
+
+/** Max bookings per 24 h. Counted in Sanity, so it holds across serverless instances. */
+export const LIMITS = { phone: 3, ip: 6 }
+
+/** Bookings made in the last 24 h from this phone or this connection. Cancelled ones count too, so book → cancel can't reset it. */
+export async function recentBookingCounts(phone: string, ipHash: string): Promise<{ phone: number; ip: number }> {
+  if (!sanityWriteClient) return { phone: 0, ip: 0 }
+  const all = `_type == "booking" && _id in path("booking.*") && createdAt > $since`
+  return sanityWriteClient.fetch(
+    `{ "phone": count(*[${all} && phone == $phone]), "ip": count(*[${all} && ipHash == $ipHash]) }`,
+    { since: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), phone, ipHash },
+    NO_STORE
+  )
+}
+
+export type CancelView = {
+  _id: string
+  ref: string
+  status: string
+  date: string
+  slotLabel: string
+  slotStart?: string
+  persons: number
+  name: string
+  phone: string
+  email?: string
+  note?: string
+  locale?: 'en' | 'ar'
+  tooLate: boolean
+}
+
+/** The booking behind a cancel link, or null when the link is wrong. */
+export async function getBookingForCancel(id: unknown, token: unknown): Promise<CancelView | null> {
+  if (!sanityWriteClient || !validCancelToken(id, token, bookingSecret())) return null
+  const doc = await sanityWriteClient.fetch<Omit<CancelView, 'tooLate'> | null>(
+    `*[_id == $id][0]{ _id, ref, status, date, slotLabel, slotStart, persons, name, phone, email, note, locale }`,
+    { id: `booking.${id}` },
+    NO_STORE
+  )
+  return doc ? { ...doc, tooLate: cancelTooLate(doc.date, doc.slotStart, cairoNow()) } : null
 }
 
 /* ── Tiny in-memory rate limiter (best effort: per server instance) ───────── */

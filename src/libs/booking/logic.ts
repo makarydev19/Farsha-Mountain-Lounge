@@ -372,6 +372,12 @@ export function validateBookingInput(body: unknown, maxPersons: number): Validat
   }
 }
 
+/** A guest can cancel online until their slot starts (Cairo time). */
+export function cancelTooLate(date: string, slotStart: string | undefined, now: { date: string; minutes: number }): boolean {
+  if (date !== now.date) return date < now.date
+  return slotStart ? now.minutes >= toMinutes(slotStart) : false
+}
+
 /** Short, readable booking reference from a UUID, e.g. "FB-7K2Q9D" (no 0/O/1/I). */
 export function bookingRef(uuid: string): string {
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'

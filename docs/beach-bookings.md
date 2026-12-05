@@ -111,6 +111,12 @@ function doPost(e) {
 
 ---
 
+## Guest cancel link and spam limits
+
+- After booking, the success screen shows **"Can't make it? Cancel this booking"**. The link (`/reservations/cancel?b=…&t=…`) is signed with `NEXTAUTH_SECRET`, opens a confirm page, and only cancels after the guest presses the button. It works until the slot starts (Cairo time). The booking is set to **Cancelled** (never deleted), and the supervisor gets a "CANCELLED" message on every channel; the Google Sheet gets a row with "CANCELLED ·" before the name.
+- Each phone number can make **3 bookings per 24 h**, and each connection **6 per 24 h** (cancelled ones count too). Change `LIMITS` in `src/libs/booking/server.ts`.
+- If `NEXTAUTH_SECRET` changes, old cancel links stop working.
+
 ## How it works (for maintainers)
 
 | Piece | Where |
@@ -119,6 +125,7 @@ function doPost(e) {
 | Uncached Sanity reads with the write token, rate limiter | `src/libs/booking/server.ts` |
 | Notifications (Resend, CallMeBot, Telegram, Google Sheets) | `src/libs/booking/notify.ts` |
 | `GET /api/booking/availability`: counts and flags only, `no-store` | `src/app/api/booking/availability/route.ts` |
+| `POST /api/booking/cancel` + `/reservations/cancel` page (EN/AR) | `src/app/api/booking/cancel/route.ts`, `src/sections/CancelBookingPage.tsx` |
 | `POST /api/booking` | `src/app/api/booking/route.ts` |
 | Form | `src/components/forms/BookingForm.tsx` |
 | Schemas | `schemas/booking.ts`, `schemas/bookingDay.ts`, `schemas/bookingSettings.ts` |

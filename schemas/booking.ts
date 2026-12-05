@@ -45,7 +45,10 @@ const booking = defineType({
     defineField({ name: 'staffNote', title: 'Staff note (internal)', type: 'text', rows: 2 }),
     defineField({ name: 'locale', title: 'Booked on', type: 'string', readOnly: true, options: { list: ['en', 'ar'] } }),
     defineField({ name: 'signedInAs', title: 'Signed in as', type: 'string', readOnly: true, hidden: ({ value }) => !value }),
-    defineField({ name: 'createdAt', title: 'Booked at', type: 'datetime', readOnly: true })
+    defineField({ name: 'createdAt', title: 'Booked at', type: 'datetime', readOnly: true }),
+    defineField({ name: 'cancelledAt', title: 'Cancelled by the guest at', type: 'datetime', readOnly: true, hidden: ({ value }) => !value }),
+    // Salted hash of the booking IP, only for the 24 h limit. Not reversible.
+    defineField({ name: 'ipHash', title: 'Connection id', type: 'string', readOnly: true, hidden: true })
   ],
   orderings: [
     { title: 'Date & time', name: 'dateSlot', by: [{ field: 'date', direction: 'asc' }, { field: 'slotStart', direction: 'asc' }] },

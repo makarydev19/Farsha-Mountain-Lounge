@@ -399,6 +399,19 @@ export const booking = {
   doneRef: { en: 'Reference', ar: 'كود الحجز' },
   doneChange: { en: 'Plans changed? Message us on Instagram or WhatsApp with your reference.', ar: 'خطتك اتغيرت؟ ابعتلنا على إنستجرام أو واتساب ومعاك كود الحجز.' },
   bookAnother: { en: 'Book another day', ar: 'احجز يوم تاني' },
+  // Cancel link (success screen) and the /reservations/cancel page
+  cancelLink: { en: 'Can’t make it? Cancel this booking', ar: 'مش هتقدر تيجي؟ الغي الحجز ده' },
+  cancelSave: { en: 'Save this link: it lets you cancel online until your time starts.', ar: 'احفظ اللينك ده: تقدر تلغي بيه أونلاين لحد ما ميعادك يبدأ.' },
+  cancelMeta: { en: 'Cancel a booking', ar: 'إلغاء حجز' },
+  cancelTitle: { en: 'Cancel your booking?', ar: 'تلغي حجزك؟' },
+  cancelBody: { en: 'Your sun beds go back to other guests. This can’t be undone.', ar: 'الشيزلونجات هترجع لضيوف تانيين. الإلغاء مينفعش يرجع.' },
+  cancelConfirm: { en: 'Yes, cancel it', ar: 'أيوه، الغيه' },
+  cancelKeep: { en: 'Keep my booking', ar: 'خلّي الحجز' },
+  cancelling: { en: 'Cancelling…', ar: 'بنلغي…' },
+  cancelDone: { en: 'Booking cancelled. Thanks for letting us know!', ar: 'الحجز اتلغى. شكراً إنك عرّفتنا!' },
+  cancelAlready: { en: 'This booking is already cancelled.', ar: 'الحجز ده متلغي قبل كده.' },
+  cancelTooLate: { en: 'This time has already started, so it can’t be cancelled online. Message us instead.', ar: 'الميعاد بدأ خلاص، فمينفعش يتلغي أونلاين. ابعتلنا بدل كده.' },
+  cancelInvalid: { en: 'This cancel link isn’t valid. Check the link, or message us with your reference.', ar: 'لينك الإلغاء ده مش صحيح. راجع اللينك، أو ابعتلنا ومعاك كود الحجز.' },
   // Fallback when the booking backend is not configured / unreachable
   offlineTitle: { en: 'Online booking is resting today', ar: 'الحجز أونلاين واخد راحة النهارده' },
   offlineBody: {
