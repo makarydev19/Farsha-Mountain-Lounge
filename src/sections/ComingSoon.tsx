@@ -22,7 +22,7 @@ export default function ComingSoon() {
       <div className='wrap grid w-full items-center gap-12 pt-40 pb-14 lg:grid-cols-[1.1fr_0.9fr] lg:py-24'>
         <div>
           <p className='text-xs tracking-[0.3em] text-gold-light/80 uppercase'>{brand.location.en}</p>
-          <span role='img' aria-label={brand.name.en} className='mark mark-plaque mt-6 block w-56 sm:w-72' />
+          <span role='img' aria-label={brand.name.en} className='mark mark-wordmark mt-5 -ml-9 w-72 sm:-ml-[3.25rem] sm:w-[26rem]' />
           <p className='ruqaa text-gold mt-5 w-fit text-3xl sm:text-4xl' lang='ar' dir='rtl'>
             {brand.slogan}
           </p>
