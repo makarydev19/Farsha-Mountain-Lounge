@@ -3,14 +3,12 @@ import type { Locale } from '@/src/content/site'
 import { brand, footer, links, nav, sectionHref, t } from '@/src/content/site'
 import { FacebookIcon, InstagramIcon } from '../ui/Icons'
 import AccountPanel from './AccountPanel'
-import ArabianNight from '../ui/ArabianNight'
 
 /** booking: on farsha-booking the main-site section links and account panel are left out. */
 export default function Footer({ locale, booking = false }: { locale: Locale; booking?: boolean }) {
   const year = new Date().getFullYear()
   return (
-    <footer className={`${booking ? 'bg-navy' : 'night-sky'} text-cream relative overflow-hidden`}>
-      {!booking && <ArabianNight lanterns={false} />}
+    <footer className={`${booking ? 'bg-navy' : 'ember-glow'} text-cream relative overflow-hidden`}>
       <div
         aria-hidden
         className='pointer-events-none absolute inset-0 opacity-[0.08]'

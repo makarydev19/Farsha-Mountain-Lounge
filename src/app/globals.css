@@ -57,23 +57,22 @@
 :root,
 html[data-mode='night'] {
   color-scheme: dark;
-  /* Arabian night: deep navy sky, gold lantern light */
-  --paper: #0b1030;
-  --paper-2: #121a46;
-  --paper-3: #19225a;
+  /* Farsha at night: warm black, red-lit rock, gold lanterns */
+  --paper: #0d0806;
+  --paper-2: #170d0a;
+  --paper-3: #22130e;
   --ink: #f4ead5;
-  --ink-soft: #cfc9dc;
+  --ink-soft: #d8c8b8;
   --accent: var(--color-gold);
   --accent-ink: var(--color-gold-light);
   --accent-2: var(--color-gold);
-  --on-accent: #0b1030;
+  --on-accent: #0d0806;
   --line: rgb(217 164 65 / 0.2);
   --glow: rgb(217 164 65 / 0.4);
   --grain-opacity: 0.35;
-  --header-bg: rgb(11 16 48 / 0.94);
+  --header-bg: rgb(13 8 6 / 0.94);
   --gold: var(--color-gold);
   --gold-deep: var(--color-gold-deep);
-  --skyline: #050818;
 }
 
 html[data-mode='day'] {
@@ -1028,104 +1027,13 @@ html[data-mode='night'] .login-card-body :focus-visible {
   outline-color: var(--color-cream);
 }
 
-/* ── Arabian night (dark site): stars, crescent, lanterns, skyline ─────────── */
-.night-sky {
+/* ── Red night (dark site): real photos of Farsha lit red, warm black ────── */
+.ember-glow {
   background:
-    radial-gradient(120% 70% at 75% 0%, rgb(217 164 65 / 0.12), transparent 60%),
-    linear-gradient(180deg, #050818 0%, #0b1030 45%, #151d4a 100%);
+    radial-gradient(90% 60% at 80% 0%, rgb(200 40 30 / 0.22), transparent 65%),
+    radial-gradient(70% 50% at 0% 100%, rgb(217 164 65 / 0.1), transparent 70%),
+    var(--paper);
 }
-.arabian-night {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.stars {
-  position: absolute;
-  inset: 0;
-  background-repeat: repeat;
-}
-.stars-a {
-  background-image:
-    radial-gradient(1.4px 1.4px at 22px 36px, #fff, transparent),
-    radial-gradient(1px 1px at 120px 80px, #f4ead5, transparent),
-    radial-gradient(1.6px 1.6px at 170px 20px, #f0c96e, transparent),
-    radial-gradient(1px 1px at 60px 150px, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 200px 190px, #f4ead5, transparent);
-  background-size: 230px 230px;
-  animation: twinkle 4.5s ease-in-out infinite alternate;
-}
-.stars-b {
-  background-image:
-    radial-gradient(1px 1px at 40px 90px, #fff, transparent),
-    radial-gradient(1.8px 1.8px at 150px 140px, #f0c96e, transparent),
-    radial-gradient(1px 1px at 260px 40px, #f4ead5, transparent),
-    radial-gradient(1.3px 1.3px at 300px 260px, #fff, transparent);
-  background-size: 340px 340px;
-  opacity: 0.7;
-  animation: twinkle 6s ease-in-out -2s infinite alternate;
-}
-@keyframes twinkle {
-  from { opacity: 0.35; }
-  to { opacity: 1; }
-}
-/* Crescent: a circle's shadow, lit gold */
-.moon {
-  position: absolute;
-  top: 9%;
-  inset-inline-end: 12%;
-  width: clamp(56px, 8vw, 96px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: calc(clamp(56px, 8vw, 96px) * -0.22) calc(clamp(56px, 8vw, 96px) * 0.12) 0 0 var(--color-gold-light);
-  filter: drop-shadow(0 0 18px rgb(240 201 110 / 0.55));
-  rotate: -18deg;
-}
-.lanterns {
-  position: absolute;
-  top: 0;
-  inset-inline-start: 6%;
-  display: flex;
-  gap: clamp(1.5rem, 5vw, 4rem);
-}
-.lantern {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform-origin: 50% 0;
-  animation: lantern-sway 5s ease-in-out var(--delay, 0s) infinite alternate;
-}
-.lantern-rope {
-  width: 2px;
-  height: var(--rope, 80px);
-  background: linear-gradient(var(--color-gold-deep), var(--color-gold));
-}
-.lantern-svg {
-  width: clamp(38px, 5vw, 58px);
-  margin-top: -18px;
-  filter: drop-shadow(0 0 14px rgb(240 201 110 / 0.75)) drop-shadow(0 0 40px rgb(217 164 65 / 0.35));
-  animation: lantern-glow 3.2s ease-in-out var(--delay, 0s) infinite alternate;
-}
-@keyframes lantern-sway {
-  from { rotate: -3deg; }
-  to { rotate: 3deg; }
-}
-@keyframes lantern-glow {
-  from { opacity: 0.85; }
-  to { opacity: 1; }
-}
-.skyline {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  width: 100%;
-  height: clamp(120px, 22vw, 240px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .stars,
-  .lantern,
-  .lantern-svg {
-    animation: none;
-  }
+.arch {
+  border-radius: 999px 999px 1.25rem 1.25rem;
 }
