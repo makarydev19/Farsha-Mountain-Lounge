@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import CancelBookingPage from '@/src/sections/CancelBookingPage'
-import { baseMetadata } from '@/src/libs/metadata'
+import { baseMetadata, bookingUrl } from '@/src/libs/metadata'
 import { booking, t } from '@/src/content/site'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  ...baseMetadata('en', '/reservations/cancel'),
+  ...baseMetadata('en', '/reservations/cancel', bookingUrl),
   title: t(booking.cancelMeta, 'en'),
   robots: { index: false, follow: false }
 }
