@@ -21,6 +21,9 @@ import {
 
 export const bookingConfigured = () => Boolean(sanityWriteClient)
 
+/** Online booking is "coming soon" until BOOKING_OPEN=true is set in Vercel (then redeploy). */
+export const bookingOpen = () => process.env.BOOKING_OPEN?.trim() === 'true'
+
 const NO_STORE = { cache: 'no-store' as const }
 
 /** Only published, non-cancelled bookings under the private `booking.` path count towards capacity. */

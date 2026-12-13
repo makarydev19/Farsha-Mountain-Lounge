@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { bookingConfigured, getAvailability } from '@/src/libs/booking/server'
+import { bookingConfigured, bookingOpen, getAvailability } from '@/src/libs/booking/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,6 +11,7 @@ const noStore = { 'Cache-Control': 'no-store, max-age=0' }
  * shows the "book on Instagram / WhatsApp" fallback).
  */
 export async function GET() {
+  if (!bookingOpen()) return NextResponse.json({ error: 'coming_soon' }, { status: 503, headers: noStore })
   if (!bookingConfigured()) {
     return NextResponse.json({ error: 'not_configured' }, { status: 503, headers: noStore })
   }

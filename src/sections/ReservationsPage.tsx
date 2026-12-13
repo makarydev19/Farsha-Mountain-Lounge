@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import type { Locale } from '@/src/content/site'
-import { farshas, localePath, placeholders, reservations, t, ui } from '@/src/content/site'
+import { booking, farshas, localePath, placeholders, reservations, t, ui } from '@/src/content/site'
+import { bookingOpen } from '@/src/libs/booking/server'
 import { getSiteSettings } from '@/src/libs/apis'
 import MotionRoot from '../components/motion/MotionRoot'
 import HangingSign from '../components/ui/HangingSign'
@@ -39,7 +40,15 @@ export default async function ReservationsPage({ locale }: { locale: Locale }) {
           <div>
             <SectionLabel>{t(farshas.beach.name, locale)}</SectionLabel>
             <div className='mt-8'>
-              <BookingForm locale={locale} whatsapp={whatsapp} />
+              {bookingOpen() ? (
+                <BookingForm locale={locale} whatsapp={whatsapp} />
+              ) : (
+                <div className='tape relative rounded-md bg-bone px-5 pt-10 pb-8 text-[#2a1c14] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-8'>
+                  <p className='hand text-3xl text-[#c2410c]'>{t(booking.comingSoonTitle, locale)}</p>
+                  <p className='mt-4 max-w-xl text-lg leading-relaxed'>{t(booking.comingSoonBody, locale)}</p>
+                  <OtherWays locale={locale} whatsapp={whatsapp} className='mt-6 text-[#2a1c14] [&_.btn-accent]:bg-[#1f8fae] [&_.btn-accent]:text-white' />
+                </div>
+              )}
             </div>
           </div>
 

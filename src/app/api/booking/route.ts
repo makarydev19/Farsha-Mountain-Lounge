@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { sanityWriteClient } from '@/src/libs/sanity'
 import { bookingRef, checkBookable, overCapacity, validateBookingInput } from '@/src/libs/booking/logic'
-import { LIMITS, bookingSecret, dayXlsxAttachment, getAvailability, hasDuplicate, rateLimited, recentBookingCounts, slotBookingsInOrder } from '@/src/libs/booking/server'
+import { LIMITS, bookingOpen, bookingSecret, dayXlsxAttachment, getAvailability, hasDuplicate, rateLimited, recentBookingCounts, slotBookingsInOrder } from '@/src/libs/booking/server'
 import { cancelToken, hashIp } from '@/src/libs/booking/token'
 import { bookingLinkPath } from '@/src/libs/booking/calendar'
 import { notifyNewBooking } from '@/src/libs/booking/notify'
@@ -17,6 +17,7 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
  * → 24 h limit per phone and per IP (stored in Sanity) → duplicate check → create under the private `booking.` ID path → over-capacity race check → notify.
  */
 export async function POST(req: NextRequest) {
+  if (!bookingOpen()) return json({ error: 'coming_soon' }, 503)
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   if (!body || typeof body !== 'object') return json({ error: 'invalid' }, 400)
 

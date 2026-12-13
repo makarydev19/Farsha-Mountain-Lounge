@@ -437,6 +437,11 @@ export const booking = {
     en: 'Book your sun bed a day in advance by sending us a message with the day, time and number of persons.',
     ar: 'احجز الشيزلونج قبلها بيوم: ابعتلنا رسالة فيها اليوم والميعاد وعددكم.'
   },
+  comingSoonTitle: { en: 'Online booking is coming soon', ar: 'الحجز أونلاين جاي قريب' },
+  comingSoonBody: {
+    en: 'Until then, book your sun bed by sending us a message with the day, time and number of persons.',
+    ar: 'لحد ما يفتح، احجز الشيزلونج برسالة فيها اليوم والميعاد وعددكم.'
+  },
   disabledTitle: { en: 'Online booking is paused', ar: 'الحجز أونلاين متوقف مؤقتاً' }
 }
 

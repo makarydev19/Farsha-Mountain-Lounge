@@ -111,6 +111,10 @@ function doPost(e) {
 
 ---
 
+## Coming soon switch
+
+Online booking is **off** ("coming soon") unless `BOOKING_OPEN=true` is set in Vercel (Production) and the site is redeployed. While off, `/reservations` shows a "coming soon" card with the Instagram / Facebook buttons instead of the form, and `/api/booking` and `/api/booking/availability` answer `503 coming_soon`. Existing tickets and cancel links keep working.
+
 ## Email with the day's Excel sheet
 
 When `RESEND_API_KEY` and `BOOKING_NOTIFY_EMAIL` are set, every new booking and every guest cancellation emails the supervisor with **`farsha-beach-bookings-<date>.xlsx` attached**: all bookings for that day, grouped by time slot, cancelled ones struck through, with totals per slot. Same layout as the Studio "Download Excel" button. If building the file fails, the email still goes out without it.
