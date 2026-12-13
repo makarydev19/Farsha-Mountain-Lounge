@@ -32,9 +32,10 @@ export async function POST(req: NextRequest) {
         .ifRevisionId(booking._rev)
         .set(action === 'confirm' ? { status: 'confirmed', confirmedAt: now } : { status: 'cancelled', declinedAt: now })
         .commit()
-    } catch {
-      // Someone (or a second tap) changed it first.
-      return json({ error: 'already' }, 409)
+    } catch (error) {
+      // Revision mismatch: someone (or a second tap) changed it first. Anything else goes to the 500 below.
+      if ((error as { statusCode?: number }).statusCode === 409) return json({ error: 'already' }, 409)
+      throw error
     }
 
     const id = body!.id as string

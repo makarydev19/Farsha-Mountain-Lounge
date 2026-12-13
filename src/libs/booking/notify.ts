@@ -203,7 +203,7 @@ async function sendGuestEmail(b: BookingNotice) {
   )
   const T = ar
     ? {
-        hi: `أهلاً ${b.name}،`, ref: 'كود الحجز', day: 'اليوم', time: 'الميعاد', persons: 'عدد الأشخاص', ticket: 'افتح تذكرتك', cancel: 'مش هتقدر تيجي؟ الغي الحجز',
+        hi: `أهلاً ${b.name}،`, ref: 'كود الحجز', day: 'اليوم', time: 'الميعاد', persons: 'عدد الأشخاص', ticket: b.kind === 'request' ? 'شوف طلبك' : 'افتح تذكرتك', cancel: 'مش هتقدر تيجي؟ الغي الحجز',
         gate: 'ورّي التذكرة أو كود الحجز على الباب. رسوم الدخول بتتدفع على البيتش.',
         request: ['وصلنا طلب حجزك في بيتش فرشة. هنراجعه ونبعتلك إيميل التأكيد قريب.', `استلمنا طلب حجزك ${b.ref}`],
         confirmed: ['حجزك في بيتش فرشة اتأكد!', `اتأكد حجزك! تذكرة البيتش ${b.ref}`],
@@ -211,7 +211,7 @@ async function sendGuestEmail(b: BookingNotice) {
         cancelled: ['حجزك في بيتش فرشة اتلغى. نتمنى نشوفك مرة تانية!', `اتلغى حجزك ${b.ref}`]
       }
     : {
-        hi: `Hi ${b.name},`, ref: 'Reference', day: 'Day', time: 'Time', persons: 'Persons', ticket: 'Open your ticket', cancel: 'Can’t make it? Cancel this booking',
+        hi: `Hi ${b.name},`, ref: 'Reference', day: 'Day', time: 'Time', persons: 'Persons', ticket: b.kind === 'request' ? 'See your request' : 'Open your ticket', cancel: 'Can’t make it? Cancel this booking',
         gate: 'Show the ticket or reference at the gate. The entrance fee is paid at the beach.',
         request: ['We got your Farsha beach booking request. We’ll check it and email you the confirmation soon.', `We got your booking request ${b.ref}`],
         confirmed: ['Your Farsha beach booking is confirmed!', `Confirmed! Your Farsha beach ticket ${b.ref}`],

@@ -120,7 +120,7 @@ export default function BookingTicket({ data, locale, ticketUrl, cancelUrl }: { 
           <p className='display mt-1 text-5xl tracking-wide' dir='ltr'>
             {data.ref}
           </p>
-          <p className='mt-2 text-sm opacity-80'>{t(copy.ticketGate, locale)}</p>
+          {!data.pending && <p className='mt-2 text-sm opacity-80'>{t(copy.ticketGate, locale)}</p>}
         </div>
 
         {(data.cancelled || data.pending) && (
