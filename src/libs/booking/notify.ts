@@ -9,7 +9,6 @@
  *  - Google Sheets (Apps Script hook)  GOOGLE_SHEETS_WEBHOOK_URL [+ GOOGLE_SHEETS_WEBHOOK_SECRET]
  *  - Your own webhook (e.g. n8n → WhatsApp Cloud API)  BOOKING_WEBHOOK_URL [+ BOOKING_WEBHOOK_SECRET]
  *  - Guest confirmation email (Gmail SMTP)             GMAIL_USER + GMAIL_APP_PASSWORD (only when the guest gave an email)
- *  - Guest confirmation WhatsApp (Meta Cloud API)     WHATSAPP_TOKEN + WHATSAPP_PHONE_NUMBER_ID [+ WHATSAPP_TEMPLATE]
  */
 import nodemailer from 'nodemailer'
 import { siteUrl } from '@/src/libs/metadata'
@@ -207,43 +206,9 @@ async function sendGuestEmail(b: BookingNotice) {
   return 'sent'
 }
 
-/**
- * Guest confirmation on WhatsApp through Meta's WhatsApp Cloud API. Meta only lets a business start a chat
- * with an approved template, so this sends WHATSAPP_TEMPLATE (default "farsha_booking_confirmation") in the
- * guest's language ("en" or "ar" version of the same template). Body variables:
- * {{1}} name · {{2}} reference · {{3}} day · {{4}} time · {{5}} persons · {{6}} ticket link. New bookings only.
- */
-async function sendGuestWhatsApp(b: BookingNotice) {
-  const token = env('WHATSAPP_TOKEN')
-  const phoneId = env('WHATSAPP_PHONE_NUMBER_ID')
-  if (!token || !phoneId || b.cancelled) return 'skipped'
-  const ar = b.locale === 'ar'
-  const day = new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${b.date}T00:00:00Z`))
-  const ticket = b.ticketPath ? `${siteUrl.replace(/\/$/, '')}${b.ticketPath}` : siteUrl
-  const values = [b.name, b.ref, day, b.slotLabel, String(b.persons), ticket]
-  const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneId)}/messages`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      messaging_product: 'whatsapp',
-      to: b.phone.replace(/\D/g, ''),
-      type: 'template',
-      template: {
-        name: env('WHATSAPP_TEMPLATE') ?? 'farsha_booking_confirmation',
-        language: { code: ar ? 'ar' : 'en' },
-        // Meta rejects newlines/tabs and long runs of spaces inside a variable.
-        components: [{ type: 'body', parameters: values.map(text => ({ type: 'text', text: text.replace(/\s+/g, ' ').trim() })) }]
-      }
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS)
-  })
-  await ok(res, 'WhatsApp Cloud API')
-  return 'sent'
-}
-
 /** Runs every configured channel in parallel. Never throws. */
 export async function notifyNewBooking(b: BookingNotice) {
-  const channels = { email: sendEmail, whatsapp: sendWhatsApp, telegram: sendTelegram, sheet: appendSheet, webhook: sendWebhook, guest: sendGuestEmail, guestWhatsapp: sendGuestWhatsApp }
+  const channels = { email: sendEmail, whatsapp: sendWhatsApp, telegram: sendTelegram, sheet: appendSheet, webhook: sendWebhook, guest: sendGuestEmail }
   const names = Object.keys(channels) as (keyof typeof channels)[]
   const results = await Promise.allSettled(names.map(n => channels[n](b)))
   const summary: Record<string, string> = {}
