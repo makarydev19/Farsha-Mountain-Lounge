@@ -14,7 +14,7 @@
  * → the admin confirms or declines on the review page (guest email only) → the guest may cancel ("cancelled": all channels).
  */
 import nodemailer from 'nodemailer'
-import { siteUrl } from '@/src/libs/metadata'
+import { bookingUrl, siteUrl } from '@/src/libs/metadata'
 import { whatsappLink } from './logic'
 
 export type BookingNotice = {
@@ -51,7 +51,8 @@ function prettyDate(date: string) {
   )
 }
 
-const origin = () => siteUrl.replace(/\/$/, '')
+// Guest and review links open on the booking site.
+const origin = () => bookingUrl
 
 export function noticeLines(b: BookingNotice): string[] {
   return [
@@ -66,7 +67,7 @@ export function noticeLines(b: BookingNotice): string[] {
     ...(b.email ? [`Email: ${b.email}`] : []),
     ...(b.instagram ? [`Instagram: ${b.instagram}`] : []),
     ...(b.note ? [`Note: ${b.note}`] : []),
-    `Studio: ${origin()}/studio/bookings`
+    `Studio: ${siteUrl}/studio/bookings`
   ]
 }
 

@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next'
-import { siteUrl } from '@/src/libs/metadata'
+import { arabicEnabled, bookingUrl, siteUrl } from '@/src/libs/metadata'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ['', '/reservations'].map(path => ({
-    url: `${siteUrl}${path || '/'}`,
-    alternates: { languages: { en: `${siteUrl}${path || '/'}`, ar: `${siteUrl}/ar${path}` } }
+  return [siteUrl, bookingUrl].map(url => ({
+    url: `${url}/`,
+    ...(arabicEnabled && url === siteUrl ? { alternates: { languages: { en: `${url}/`, ar: `${url}/ar` } } } : {})
   }))
 }

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import type { Locale } from '@/src/content/site'
 import { booking as copy, t } from '@/src/content/site'
 import { googleCalendarUrl, icsFile, type CalendarEvent } from '@/src/libs/booking/calendar'
-import { siteUrl } from '@/src/libs/metadata'
+import { bookingUrl } from '@/src/libs/metadata'
 
 export type TicketData = {
   ref: string
@@ -45,8 +45,8 @@ function download(href: string, filename: string) {
 export default function BookingTicket({ data, locale, ticketUrl, cancelUrl }: { data: TicketData; locale: Locale; ticketUrl?: string; cancelUrl?: string }) {
   const card = useRef<HTMLDivElement>(null)
   const [saving, setSaving] = useState(false)
-  // siteUrl, not location: this also renders on the server, where there is no location.
-  const abs = (path: string) => new URL(path, siteUrl).href
+  // bookingUrl, not location: this also renders on the server, where there is no location.
+  const abs = (path: string) => new URL(path, bookingUrl).href
 
   const event = (): CalendarEvent => ({
     ref: data.ref,

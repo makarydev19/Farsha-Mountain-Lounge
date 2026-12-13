@@ -241,3 +241,31 @@ test('calendar files: right times, escaped text, overnight slots end the next da
   assert.match(googleCalendarUrl(e), /dates=20261206T190000Z%2F20261206T230000Z/)
   assert.equal(bookingLinkPath('ar', 'ticket', 'id', 'a&b'), '/ar/reservations/ticket?b=id&t=a%26b')
 })
+
+/* ── Site routing (booking host / coming soon / Arabic off) ───────────────── */
+import { siteRoute } from '../src/libs/siteRouting.ts'
+
+test('siteRoute: booking host, main host, Arabic off', () => {
+  const base = { search: '', mainOpen: false, arabic: false, bookingOrigin: 'https://farsha-booking.vercel.app', mainOrigin: 'https://farsha-mountain-lounge.vercel.app' }
+  const r = (host, path, extra = {}) => siteRoute({ ...base, host, path, ...extra })
+  const B = 'farsha-booking.vercel.app'
+  const M = 'farsha-mountain-lounge.vercel.app'
+  // booking site
+  assert.deepEqual(r(B, '/'), { type: 'rewrite', path: '/reservations' })
+  assert.deepEqual(r(B, '/reservations/ticket'), { type: 'next' })
+  assert.deepEqual(r(B, '/walk'), { type: 'redirect', url: 'https://farsha-booking.vercel.app/' })
+  assert.deepEqual(r(B, '/studio/bookings'), { type: 'redirect', url: 'https://farsha-mountain-lounge.vercel.app/studio/bookings' })
+  assert.deepEqual(r(B, '/ar/reservations/cancel', { search: '?b=1&t=2' }), { type: 'redirect', url: 'https://farsha-booking.vercel.app/reservations/cancel?b=1&t=2' })
+  // main site, phase 1
+  assert.deepEqual(r(M, '/'), { type: 'rewrite', path: '/coming-soon' })
+  assert.deepEqual(r(M, '/studio'), { type: 'next' })
+  assert.deepEqual(r(M, '/login'), { type: 'next' })
+  assert.deepEqual(r(M, '/anything'), { type: 'redirect', url: '/' })
+  assert.deepEqual(r(M, '/ar'), { type: 'redirect', url: '/' })
+  assert.deepEqual(r(M, '/reservations/review', { search: '?b=1' }), { type: 'redirect', url: 'https://farsha-booking.vercel.app/reservations/review?b=1' })
+  assert.deepEqual(r(M, '/reservations'), { type: 'redirect', url: 'https://farsha-booking.vercel.app/' })
+  // previews keep reservations testable; phase 2 opens the main site
+  assert.deepEqual(r('farsha-git-x.vercel.app', '/reservations'), { type: 'next' })
+  assert.deepEqual(r(M, '/', { mainOpen: true }), { type: 'next' })
+  assert.deepEqual(r(M, '/ar', { arabic: true, mainOpen: true }), { type: 'next' })
+})

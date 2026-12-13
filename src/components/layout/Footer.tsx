@@ -4,7 +4,8 @@ import { brand, footer, links, nav, sectionHref, t } from '@/src/content/site'
 import { FacebookIcon, InstagramIcon } from '../ui/Icons'
 import AccountPanel from './AccountPanel'
 
-export default function Footer({ locale }: { locale: Locale }) {
+/** booking: on farsha-booking the main-site section links and account panel are left out. */
+export default function Footer({ locale, booking = false }: { locale: Locale; booking?: boolean }) {
   const year = new Date().getFullYear()
   return (
     <footer className='bg-navy text-cream relative overflow-hidden'>
@@ -24,7 +25,7 @@ export default function Footer({ locale }: { locale: Locale }) {
           </p>
         </div>
         <div className='grid gap-10 sm:grid-cols-2'>
-          <nav aria-label={t({ en: 'Footer', ar: 'روابط' }, locale)}>
+          {!booking && <nav aria-label={t({ en: 'Footer', ar: 'روابط' }, locale)}>
             <ul className='space-y-2'>
               {nav.map(item => (
                 <li key={item.id}>
@@ -34,7 +35,7 @@ export default function Footer({ locale }: { locale: Locale }) {
                 </li>
               ))}
             </ul>
-          </nav>
+          </nav>}
           <div className='space-y-4'>
             <p className='eyebrow opacity-70'>{t(footer.follow, locale)}</p>
             <div className='flex gap-3'>
@@ -55,7 +56,7 @@ export default function Footer({ locale }: { locale: Locale }) {
             © {locale === 'ar' ? year.toLocaleString('ar-EG', { useGrouping: false }) : year} {t(footer.rights, locale)}
           </p>
           <div className='flex items-center gap-5'>
-            <AccountPanel locale={locale} />
+            {!booking && <AccountPanel locale={locale} />}
             <a href={links.siteBy} target='_blank' rel='noreferrer' className='flex items-center gap-2 opacity-80 hover:opacity-100'>
               <span>{t(footer.siteBy, locale)}</span>
               <Image src='/MyLogoDM.png' alt='Makend' width={44} height={44} className='h-auto w-11' sizes='44px' />

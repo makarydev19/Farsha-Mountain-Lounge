@@ -6,7 +6,7 @@ import { LIMITS, bookingOpen, bookingSecret, dayXlsxAttachment, getAvailability,
 import { cancelToken, hashIp, reviewToken } from '@/src/libs/booking/token'
 import { bookingLinkPath } from '@/src/libs/booking/calendar'
 import { notifyNewBooking } from '@/src/libs/booking/notify'
-import { siteUrl } from '@/src/libs/metadata'
+import { bookingUrl } from '@/src/libs/metadata'
 
 export const dynamic = 'force-dynamic'
 
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
       phone: input.phone,
       email: input.email,
       instagram: input.instagram,
-      reviewUrl: reviewPath ? `${siteUrl.replace(/\/$/, '')}${reviewPath}` : undefined,
+      reviewUrl: reviewPath ? `${bookingUrl}${reviewPath}` : undefined,
       note: input.note ?? undefined,
       locale,
       signedInAs: userEmail,

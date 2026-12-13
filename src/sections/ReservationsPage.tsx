@@ -1,13 +1,12 @@
 import Image from 'next/image'
 import type { Locale } from '@/src/content/site'
-import { booking, farshas, localePath, placeholders, reservations, t, ui } from '@/src/content/site'
+import { booking, farshas, placeholders, reservations, t } from '@/src/content/site'
 import { bookingOpen } from '@/src/libs/booking/server'
 import { getSiteSettings } from '@/src/libs/apis'
 import MotionRoot from '../components/motion/MotionRoot'
 import HangingSign from '../components/ui/HangingSign'
 import SectionLabel from '../components/ui/SectionLabel'
 import BookingForm, { OtherWays } from '../components/forms/BookingForm'
-import { ArrowIcon } from '../components/ui/Icons'
 
 /** Beach Lounge reservations: online booking form (no login, no payment) + the beach rules. */
 export default async function ReservationsPage({ locale }: { locale: Locale }) {
@@ -66,9 +65,6 @@ export default async function ReservationsPage({ locale }: { locale: Locale }) {
               <h2 className='display text-3xl sm:text-4xl'>{t(reservations.otherWays, locale)}</h2>
               <p className='mt-3 max-w-md leading-relaxed text-ink-soft'>{t(reservations.otherWaysBody, locale)}</p>
               <OtherWays locale={locale} whatsapp={whatsapp} className='mt-5' />
-              <a href={localePath(locale)} className='mt-10 inline-flex items-center gap-2 font-semibold underline decoration-2 underline-offset-4'>
-                <ArrowIcon width={18} height={18} className='-scale-x-100 rtl:scale-x-100' /> {t(ui.home, locale)}
-              </a>
             </div>
           </div>
         </div>

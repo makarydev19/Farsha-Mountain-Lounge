@@ -11,10 +11,14 @@ import Header from './Header'
 import Footer from './Footer'
 import Toast from '../ui/Toast'
 
-/** Shared <html> shell for both locale root layouts. */
-export default function SiteShell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
+/**
+ * Shared <html> shell for the root layouts.
+ * site: "main" = the full site (always night), "booking" = farsha-booking (always day, booking header),
+ * "soon" = the main site's coming-soon page (night, no header or footer).
+ */
+export default function SiteShell({ locale, site = 'main', children }: { locale: Locale; site?: 'main' | 'booking' | 'soon'; children: React.ReactNode }) {
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} data-mode='night' suppressHydrationWarning>
+    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} data-mode={site === 'booking' ? 'day' : 'night'} suppressHydrationWarning>
       {/* eslint-disable-next-line @next/next/no-head-element -- App Router root layout */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: modeScript }} />
@@ -26,9 +30,9 @@ export default function SiteShell({ locale, children }: { locale: Locale; childr
         >
           {t(ui.skip, locale)}
         </a>
-        <Header locale={locale} />
+        {site !== 'soon' && <Header locale={locale} booking={site === 'booking'} />}
         <main id='main'>{children}</main>
-        <Footer locale={locale} />
+        {site !== 'soon' && <Footer locale={locale} booking={site === 'booking'} />}
         <Toast />
       </body>
     </html>

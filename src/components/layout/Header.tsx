@@ -3,13 +3,14 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import type { Locale } from '@/src/content/site'
-import { localePath, nav, sectionHref, t, ui } from '@/src/content/site'
+import { links, localePath, nav, sectionHref, t, ui } from '@/src/content/site'
+import { arabicEnabled } from '@/src/libs/metadata'
 import { cn } from '@/src/libs/utils'
-import ModeToggle from '../mode/ModeToggle'
 import MobileMenu from './MobileMenu'
-import { MenuIcon, CloseIcon } from '../ui/Icons'
+import { InstagramIcon, MenuIcon, CloseIcon } from '../ui/Icons'
 
-export default function Header({ locale }: { locale: Locale }) {
+/** booking: the farsha-booking site's header (logo + Instagram), no main-site nav. */
+export default function Header({ locale, booking = false }: { locale: Locale; booking?: boolean }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const home = localePath(locale)
@@ -52,7 +53,7 @@ export default function Header({ locale }: { locale: Locale }) {
             <span className='mark mark-wordmark w-[4.6rem] lg:w-[5.2rem]' />
           </Link>
 
-          <nav aria-label={t({ en: 'Main', ar: 'الرئيسية' }, locale)} className='ms-4 hidden lg:block'>
+          {!booking && <nav aria-label={t({ en: 'Main', ar: 'الرئيسية' }, locale)} className='ms-4 hidden lg:block'>
             <ul className='flex items-center gap-1 xl:gap-2'>
               {nav.map(item => (
                 <li key={item.id}>
@@ -65,10 +66,15 @@ export default function Header({ locale }: { locale: Locale }) {
                 </li>
               ))}
             </ul>
-          </nav>
+          </nav>}
 
           <div className='ms-auto flex items-center gap-1 sm:gap-2'>
-            <a
+            {booking && (
+              <a href={links.instagram} target='_blank' rel='noreferrer' className='flex h-11 items-center gap-2 rounded px-3 font-semibold'>
+                <InstagramIcon /> <span className='hidden sm:inline'>Instagram</span>
+              </a>
+            )}
+            {arabicEnabled && !booking && <a
               href={other}
               hrefLang={locale === 'ar' ? 'en' : 'ar'}
               lang={locale === 'ar' ? 'en' : 'ar'}
@@ -79,9 +85,8 @@ export default function Header({ locale }: { locale: Locale }) {
               )}
             >
               {t(ui.langSwitch, locale)}
-            </a>
-            <ModeToggle locale={locale} showTime />
-            <button
+            </a>}
+            {!booking && <button
               type='button'
               className='flex size-11 items-center justify-center rounded lg:hidden'
               aria-expanded={open}
@@ -90,7 +95,7 @@ export default function Header({ locale }: { locale: Locale }) {
               onClick={() => setOpen(v => !v)}
             >
               {open ? <CloseIcon width={26} height={26} /> : <MenuIcon width={26} height={26} />}
-            </button>
+            </button>}
           </div>
         </div>
       </header>
