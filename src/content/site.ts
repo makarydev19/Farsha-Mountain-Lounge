@@ -323,7 +323,6 @@ export const reservations = {
   label: { en: 'Reservations', ar: 'الحجوزات' },
   title: { en: 'Beach Lounge reservations', ar: 'حجز بيتش لاونج' },
   bookIg: { en: 'Book on Instagram', ar: 'احجز على إنستجرام' },
-  bookFb: { en: 'Book on Facebook', ar: 'احجز على فيسبوك' },
   bookWa: { en: 'Book on WhatsApp', ar: 'احجز على واتساب' },
   metaTitle: { en: 'Beach Lounge reservations', ar: 'حجز بيتش لاونج' },
   tagline: { en: 'Pick a day, grab a sun bed.', ar: 'اختار يومك، والشيزلونج مستنيك.' },

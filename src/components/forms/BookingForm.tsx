@@ -9,7 +9,7 @@ import BookingTicket, { type TicketData } from '../booking/BookingTicket'
 import type { AvailabilityPayload, DayAvailability, FieldError, SlotAvailability } from '@/src/libs/booking/logic'
 import { normalizePhone } from '@/src/libs/booking/logic'
 import { cn } from '@/src/libs/utils'
-import { ArrowIcon, InstagramIcon, FacebookIcon, PhoneIcon, UsersIcon } from '../ui/Icons'
+import { ArrowIcon, InstagramIcon, PhoneIcon, UsersIcon } from '../ui/Icons'
 
 type Field = 'name' | 'phone' | 'email' | 'note' | 'date' | 'slotKey' | 'persons'
 type Avail = { status: 'loading' } | { status: 'offline' } | { status: 'ready'; data: AvailabilityPayload }
@@ -37,9 +37,6 @@ export function OtherWays({ locale, whatsapp, className }: { locale: Locale; wha
           <PhoneIcon width={20} height={20} /> {t(reservations.bookWa, locale)}
         </a>
       )}
-      <a href={links.facebook} target='_blank' rel='noreferrer' className='btn btn-ghost'>
-        <FacebookIcon width={20} height={20} /> {t(reservations.bookFb, locale)}
-      </a>
     </div>
   )
 }
