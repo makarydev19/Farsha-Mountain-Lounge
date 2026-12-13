@@ -14,6 +14,7 @@ export default function ReviewBookingButtons({ id, token }: { id: string; token:
       const body = await res.json().catch(() => ({}))
       if (res.ok && body.ok) setState({ done: `${body.status === 'confirmed' ? 'Confirmed' : 'Declined'}. ${body.emailed ? 'The guest was emailed.' : 'The email could not be sent: contact the guest yourself.'}` })
       else if (body.error === 'already') setState({ done: `Already ${body.status ?? 'handled'}: someone got to it first.` })
+      else if (body.error === 'forbidden') setState({ error: 'Only the admin account can do this. Reload the page and sign in.' })
       else setState({ error: 'Something went wrong. Try again.' })
     } catch {
       setState({ error: 'No connection. Try again.' })

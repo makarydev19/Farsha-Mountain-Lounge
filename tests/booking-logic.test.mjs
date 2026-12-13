@@ -14,7 +14,8 @@ import {
   overCapacity,
   slotLabel,
   validateBookingInput,
-  normalizeInstagram
+  normalizeInstagram,
+  isAdminEmail
 } from '../src/libs/booking/logic.ts'
 
 const settings = { ...DEFAULT_SETTINGS, minDaysAhead: 0, horizonDays: 10, maxPersons: 10 }
@@ -262,10 +263,21 @@ test('siteRoute: booking host, main host, Arabic off', () => {
   assert.deepEqual(r(M, '/login'), { type: 'next' })
   assert.deepEqual(r(M, '/anything'), { type: 'redirect', url: '/' })
   assert.deepEqual(r(M, '/ar'), { type: 'redirect', url: '/' })
-  assert.deepEqual(r(M, '/reservations/review', { search: '?b=1' }), { type: 'redirect', url: 'https://farsha-booking.vercel.app/reservations/review?b=1' })
+  // admin review is served on the main host (Google sign-in), also from old booking-host links
+  assert.deepEqual(r(M, '/reservations/review', { search: '?b=1' }), { type: 'next' })
+  assert.deepEqual(r(B, '/reservations/review', { search: '?b=1&t=2' }), { type: 'redirect', url: 'https://farsha-mountain-lounge.vercel.app/reservations/review?b=1&t=2' })
   assert.deepEqual(r(M, '/reservations'), { type: 'redirect', url: 'https://farsha-booking.vercel.app/' })
   // previews keep reservations testable; phase 2 opens the main site
   assert.deepEqual(r('farsha-git-x.vercel.app', '/reservations'), { type: 'next' })
   assert.deepEqual(r(M, '/', { mainOpen: true }), { type: 'next' })
   assert.deepEqual(r(M, '/ar', { arabic: true, mainOpen: true }), { type: 'next' })
+})
+
+test('isAdminEmail: only listed emails, case-insensitive, unset = nobody', () => {
+  assert.equal(isAdminEmail('Admin@Example.com', ' admin@example.com , other@x.com'), true)
+  assert.equal(isAdminEmail('other@x.com', 'admin@example.com,other@x.com'), true)
+  assert.equal(isAdminEmail('guest@example.com', 'admin@example.com'), false)
+  assert.equal(isAdminEmail('admin@example.com', undefined), false)
+  assert.equal(isAdminEmail('', ''), false)
+  assert.equal(isAdminEmail(null, 'admin@example.com'), false)
 })

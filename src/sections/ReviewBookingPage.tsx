@@ -1,4 +1,4 @@
-import { getBookingForReview } from '@/src/libs/booking/server'
+import { bookingAdmin, getBookingForReview } from '@/src/libs/booking/server'
 import { whatsappLink } from '@/src/libs/booking/logic'
 import ReviewBookingButtons from '../components/forms/ReviewBookingButtons'
 
@@ -8,6 +8,28 @@ const cairo = (iso?: string) => (iso ? new Intl.DateTimeFormat('en-GB', { timeZo
 
 /** /reservations/review?b=<uuid>&t=<review token>: staff check the guest (Instagram, phone) and confirm or decline. English only. */
 export default async function ReviewBookingPage({ id, token }: { id?: string; token?: string }) {
+  const { email, admin } = await bookingAdmin()
+  if (!admin) {
+    const back = `/reservations/review?${new URLSearchParams({ b: id ?? '', t: token ?? '' })}`
+    return (
+      <section className='section grain bg-paper pt-36'>
+        <div className='wrap max-w-xl'>
+          <div className='rounded-md bg-bone px-5 pt-9 pb-8 text-center text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-10'>
+            <h1 className='display text-4xl sm:text-5xl'>Admins only</h1>
+            <p className='mt-4 text-lg'>
+              {email ? `${email} can’t confirm bookings. Sign out and sign in with the admin Google account.` : 'Sign in with the admin Google account to review this request.'}
+            </p>
+            <a
+              href={email ? `/api/auth/signout?callbackUrl=${encodeURIComponent(back)}` : `/login?callbackUrl=${encodeURIComponent(back)}`}
+              className='btn mt-6 inline-flex bg-navy text-cream'
+            >
+              {email ? 'Sign out' : 'Sign in with Google'}
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
   const booking = await getBookingForReview(id, token).catch(() => null)
   const status = booking ? (booking.declinedAt ? 'declined' : booking.status) : null
   const row = 'flex items-baseline justify-between gap-4 border-b border-dashed border-[#151d4a]/20 py-2.5 last:border-0'

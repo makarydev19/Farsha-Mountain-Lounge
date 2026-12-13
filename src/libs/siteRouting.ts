@@ -21,6 +21,8 @@ export function siteRoute(o: {
   const mainHost = new URL(o.mainOrigin).host
   const host = o.host.toLowerCase()
   const reservations = path === '/reservations' || path.startsWith('/reservations/')
+  // Admin review needs Google sign-in, which runs on the main host: it is served there, never on the booking host.
+  const review = path === '/reservations/review'
 
   if (!o.arabic && (path === '/ar' || path.startsWith('/ar/'))) {
     const english = path.slice(3) || '/'
@@ -29,13 +31,14 @@ export function siteRoute(o: {
 
   if (host === bookingHost) {
     if (path === '/') return { type: 'rewrite', path: '/reservations' }
+    if (review) return { type: 'redirect', url: `${o.mainOrigin}${path}${search}` }
     if (reservations) return { type: 'next' }
     if (path === '/studio' || path.startsWith('/studio/')) return { type: 'redirect', url: `${o.mainOrigin}${path}${search}` }
     return { type: 'redirect', url: `${o.bookingOrigin}/` }
   }
 
   // Only the real main host hands bookings over; previews and localhost keep them so they can be tested.
-  if (reservations && host === mainHost) return { type: 'redirect', url: `${o.bookingOrigin}${path === '/reservations' ? '/' : path}${search}` }
+  if (reservations && !review && host === mainHost) return { type: 'redirect', url: `${o.bookingOrigin}${path === '/reservations' ? '/' : path}${search}` }
   if (o.mainOpen || reservations) return { type: 'next' }
   if (path === '/') return { type: 'rewrite', path: '/coming-soon' }
   if (/^\/(studio|login|users)(\/|$)/.test(path)) return { type: 'next' }

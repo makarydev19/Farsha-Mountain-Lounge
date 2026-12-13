@@ -408,3 +408,10 @@ export function bookingRef(uuid: string): string {
   for (let i = 0; i < 6; i++) out += alphabet[parseInt(hex.slice(i * 2, i * 2 + 2), 16) % alphabet.length]
   return `FB-${out}`
 }
+
+/** Is this signed-in email one of the booking admins? `list` = BOOKING_ADMIN_EMAILS, comma separated. Unset = nobody. */
+export function isAdminEmail(email: string | null | undefined, list: string | undefined): boolean {
+  const e = email?.trim().toLowerCase()
+  if (!e) return false
+  return (list ?? '').split(',').some(a => a.trim().toLowerCase() === e)
+}

@@ -3,6 +3,8 @@
  * booking documents live under the private `booking.` ID path, which a public dataset never serves
  * without a token, and availability must always be read fresh (a closed day stops bookings at once).
  */
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/src/libs/auth'
 import { sanityWriteClient } from '@/src/libs/sanity'
 import { validCancelToken, validReviewToken } from './token'
 import { buildDayXlsx, type ExportBooking } from '@/studio/exportXlsx'
@@ -14,6 +16,7 @@ import {
   addDays,
   cairoNow,
   cancelTooLate,
+  isAdminEmail,
   computeAvailability,
   normalizeSettings,
   slotLabel
@@ -23,6 +26,13 @@ export const bookingConfigured = () => Boolean(sanityWriteClient)
 
 /** Online booking is "coming soon" until BOOKING_OPEN=true is set in Vercel (then redeploy). */
 export const bookingOpen = () => process.env.BOOKING_OPEN?.trim() === 'true'
+
+/** The signed-in Google account, and whether it may confirm / decline requests (BOOKING_ADMIN_EMAILS in Vercel). */
+export async function bookingAdmin(): Promise<{ email: string | null; admin: boolean }> {
+  const session = await getServerSession(authOptions).catch(() => null)
+  const email = session?.user?.email ?? null
+  return { email, admin: isAdminEmail(email, process.env.BOOKING_ADMIN_EMAILS) }
+}
 
 const NO_STORE = { cache: 'no-store' as const }
 

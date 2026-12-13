@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { sanityWriteClient } from '@/src/libs/sanity'
-import { bookingSecret, getBookingForReview } from '@/src/libs/booking/server'
+import { bookingAdmin, bookingSecret, getBookingForReview } from '@/src/libs/booking/server'
 import { bookingLinkPath } from '@/src/libs/booking/calendar'
 import { cancelToken } from '@/src/libs/booking/token'
 import { notifyNewBooking } from '@/src/libs/booking/notify'
@@ -19,6 +19,8 @@ export async function POST(req: NextRequest) {
   if (!sanityWriteClient) return json({ error: 'not_configured' }, 503)
   const action = body?.action
   if (action !== 'confirm' && action !== 'decline') return json({ error: 'invalid' }, 400)
+  // The link alone is not enough: only the admin's Google account may confirm or decline.
+  if (!(await bookingAdmin()).admin) return json({ error: 'forbidden' }, 403)
 
   try {
     const booking = await getBookingForReview(body?.id, body?.token)
