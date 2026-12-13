@@ -13,6 +13,7 @@ export type ExportBooking = {
   name?: string
   phone?: string
   email?: string
+  instagram?: string
   note?: string
   staffNote?: string
   createdAt?: string
@@ -63,6 +64,7 @@ export async function buildDayXlsx(date: string, slots: ExportSlot[], bookings: 
     { header: 'Persons', key: 'persons', width: 9 },
     { header: 'Phone / WhatsApp', key: 'phone', width: 18 },
     { header: 'Email', key: 'email', width: 26 },
+    { header: 'Instagram', key: 'instagram', width: 34 },
     { header: 'Status', key: 'status', width: 11 },
     { header: 'Reference', key: 'ref', width: 11 },
     { header: 'Guest note', key: 'note', width: 34 },
@@ -85,6 +87,7 @@ export async function buildDayXlsx(date: string, slots: ExportSlot[], bookings: 
         // Strings on purpose: phone numbers must stay text (no "+20…" turned into a number or formula).
         phone: b.phone ?? '',
         email: b.email ?? '',
+        instagram: b.instagram ?? '',
         status: b.status ?? 'confirmed',
         ref: b.ref ?? '',
         note: b.note ?? '',

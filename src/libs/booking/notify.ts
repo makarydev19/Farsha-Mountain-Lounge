@@ -8,7 +8,10 @@
  *  - Telegram (Bot API)                TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
  *  - Google Sheets (Apps Script hook)  GOOGLE_SHEETS_WEBHOOK_URL [+ GOOGLE_SHEETS_WEBHOOK_SECRET]
  *  - Your own webhook (e.g. n8n → WhatsApp Cloud API)  BOOKING_WEBHOOK_URL [+ BOOKING_WEBHOOK_SECRET]
- *  - Guest confirmation email (Gmail SMTP)             GMAIL_USER + GMAIL_APP_PASSWORD (only when the guest gave an email)
+ *  - Guest emails (Gmail SMTP)                        GMAIL_USER + GMAIL_APP_PASSWORD
+ *
+ * Flow: a guest sends a request (kind "request": supervisor channels + "we got your request" to the guest)
+ * → the admin confirms or declines on the review page (guest email only) → the guest may cancel ("cancelled": all channels).
  */
 import nodemailer from 'nodemailer'
 import { siteUrl } from '@/src/libs/metadata'
@@ -22,18 +25,21 @@ export type BookingNotice = {
   name: string
   phone: string
   email: string | null
+  instagram?: string | null
   note: string | null
   locale: 'en' | 'ar'
   createdAt: string
   /** e.g. "34 / 40" persons booked in this slot after this booking */
   slotFill?: string
-  /** The guest cancelled with their link: the spots are free again. */
-  cancelled?: boolean
+  /** What happened. "cancelled" = the guest cancelled with their link: the spots are free again. */
+  kind: 'request' | 'confirmed' | 'declined' | 'cancelled'
   /** The day's bookings as .xlsx (base64), attached to the supervisor email only. */
   xlsx?: { filename: string; content: string } | null
   /** Site paths (no origin) of the guest's ticket and cancel pages, for the guest email. */
   ticketPath?: string
   cancelPath?: string
+  /** Site path of the admin's Confirm / Decline page, for the supervisor messages. */
+  reviewPath?: string
 }
 
 const TIMEOUT_MS = 6000
@@ -45,9 +51,12 @@ function prettyDate(date: string) {
   )
 }
 
+const origin = () => siteUrl.replace(/\/$/, '')
+
 export function noticeLines(b: BookingNotice): string[] {
   return [
-    b.cancelled ? `CANCELLED beach booking ${b.ref} (spots are free again)` : `New beach booking ${b.ref}`,
+    b.kind === 'cancelled' ? `CANCELLED beach booking ${b.ref} (spots are free again)` : `New beach booking REQUEST ${b.ref}`,
+    ...(b.reviewPath ? [`Confirm or decline: ${origin()}${b.reviewPath}`] : []),
     `Date: ${prettyDate(b.date)} (${b.date})`,
     `Time: ${b.slotLabel}`,
     `Persons: ${b.persons}${b.slotFill ? `  (slot now ${b.slotFill})` : ''}`,
@@ -55,8 +64,9 @@ export function noticeLines(b: BookingNotice): string[] {
     `Phone: ${b.phone}`,
     `WhatsApp: ${whatsappLink(b.phone)}`,
     ...(b.email ? [`Email: ${b.email}`] : []),
+    ...(b.instagram ? [`Instagram: ${b.instagram}`] : []),
     ...(b.note ? [`Note: ${b.note}`] : []),
-    `Studio: ${siteUrl.replace(/\/$/, '')}/studio/bookings`
+    `Studio: ${origin()}/studio/bookings`
   ]
 }
 
@@ -78,11 +88,15 @@ async function sendEmail(b: BookingNotice) {
     body: JSON.stringify({
       from: env('BOOKING_EMAIL_FROM') ?? 'Farsha Beach Bookings <onboarding@resend.dev>',
       to: to.split(',').map(s => s.trim()).filter(Boolean),
-      subject: `${b.cancelled ? 'CANCELLED: ' : ''}Beach booking ${b.ref}: ${b.persons} × ${b.slotLabel}, ${prettyDate(b.date)}`,
+      subject: `${b.kind === 'cancelled' ? 'CANCELLED: ' : 'Request to confirm: '}Beach booking ${b.ref}: ${b.persons} × ${b.slotLabel}, ${prettyDate(b.date)}`,
       text: lines.join('\n'),
       html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6">${lines
         .map((l, i) => (i === 0 ? `<h2 style="margin:0 0 8px">${escapeHtml(l)}</h2>` : `<div>${escapeHtml(l)}</div>`))
-        .join('')}</div>`,
+        .join('')}${
+        b.reviewPath
+          ? `<p style="margin:18px 0"><a href="${origin()}${b.reviewPath}" style="display:inline-block;background:#23306b;color:#fff;padding:12px 22px;border-radius:6px;font-weight:700;text-decoration:none">Review: confirm or decline</a></p>`
+          : ''
+      }</div>`,
       ...(b.email ? { reply_to: b.email } : {}),
       ...(b.xlsx ? { attachments: [b.xlsx] } : {})
     }),
@@ -133,10 +147,11 @@ async function appendSheet(b: BookingNotice) {
       ref: b.ref,
       date: b.date,
       slot: b.slotLabel,
-      name: b.cancelled ? `CANCELLED · ${b.name}` : b.name,
+      name: b.kind === 'cancelled' ? `CANCELLED · ${b.name}` : `REQUEST · ${b.name}`,
       persons: b.persons,
       phone: b.phone,
       email: b.email ?? '',
+      instagram: b.instagram ?? '',
       note: b.note ?? '',
       createdAt: b.createdAt
     }),
@@ -155,7 +170,7 @@ async function sendWebhook(b: BookingNotice) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Farsha-Secret': env('BOOKING_WEBHOOK_SECRET') ?? '' },
     body: JSON.stringify({
-      event: b.cancelled ? 'booking.cancelled' : 'booking.created',
+      event: b.kind === 'cancelled' ? 'booking.cancelled' : 'booking.requested',
       ref: b.ref,
       date: b.date,
       dateText: prettyDate(b.date),
@@ -164,6 +179,8 @@ async function sendWebhook(b: BookingNotice) {
       name: b.name,
       phone: b.phone,
       email: b.email ?? '',
+      instagram: b.instagram ?? '',
+      reviewUrl: b.reviewPath ? `${origin()}${b.reviewPath}` : '',
       note: b.note ?? '',
       slotFill: b.slotFill ?? '',
       createdAt: b.createdAt,
@@ -175,42 +192,60 @@ async function sendWebhook(b: BookingNotice) {
   return 'sent'
 }
 
-/** Guest confirmation / cancellation, in the guest's language, from your Gmail (App Password, not the real password). */
+/** Guest email in their language, from your Gmail (App Password, not the real password): request received, confirmed, declined or cancelled. */
 async function sendGuestEmail(b: BookingNotice) {
   const user = env('GMAIL_USER')
   const pass = env('GMAIL_APP_PASSWORD')
   if (!user || !pass || !b.email) return 'skipped'
   const ar = b.locale === 'ar'
-  const origin = siteUrl.replace(/\/$/, '')
   const day = new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${b.date}T00:00:00Z`)
   )
-  const L = ar
-    ? { hi: `أهلاً ${b.name}،`, ok: 'حجزك في بيتش فرشة اتأكد.', gone: 'حجزك في بيتش فرشة اتلغى. نتمنى نشوفك مرة تانية!', ref: 'كود الحجز', day: 'اليوم', time: 'الميعاد', persons: 'عدد الأشخاص', ticket: 'افتح تذكرتك', cancel: 'مش هتقدر تيجي؟ الغي الحجز', gate: 'ورّي التذكرة أو كود الحجز على الباب. رسوم الدخول بتتدفع على البيتش.', subject: b.cancelled ? `اتلغى حجزك ${b.ref}` : `تذكرة البيتش ${b.ref}` }
-    : { hi: `Hi ${b.name},`, ok: 'Your Farsha beach booking is confirmed.', gone: 'Your Farsha beach booking has been cancelled. We hope to see you another time!', ref: 'Reference', day: 'Day', time: 'Time', persons: 'Persons', ticket: 'Open your ticket', cancel: 'Can’t make it? Cancel this booking', gate: 'Show the ticket or reference at the gate. The entrance fee is paid at the beach.', subject: b.cancelled ? `Booking ${b.ref} cancelled` : `Your Farsha beach ticket ${b.ref}` }
-  const rows: [string, string][] = [[L.ref, b.ref], [L.day, day], [L.time, b.slotLabel], [L.persons, String(b.persons)]]
-  const link = (path: string, label: string) => `<p style="margin:14px 0"><a href="${origin}${path}" style="color:#1f7f9a;font-weight:600">${escapeHtml(label)}</a></p>`
+  const T = ar
+    ? {
+        hi: `أهلاً ${b.name}،`, ref: 'كود الحجز', day: 'اليوم', time: 'الميعاد', persons: 'عدد الأشخاص', ticket: 'افتح تذكرتك', cancel: 'مش هتقدر تيجي؟ الغي الحجز',
+        gate: 'ورّي التذكرة أو كود الحجز على الباب. رسوم الدخول بتتدفع على البيتش.',
+        request: ['وصلنا طلب حجزك في بيتش فرشة. هنراجعه ونبعتلك إيميل التأكيد قريب.', `استلمنا طلب حجزك ${b.ref}`],
+        confirmed: ['حجزك في بيتش فرشة اتأكد!', `اتأكد حجزك! تذكرة البيتش ${b.ref}`],
+        declined: ['للأسف مش هنقدر نأكد طلب حجزك المرة دي. ابعتلنا على إنستجرام لو حابب تختار ميعاد تاني.', `طلب الحجز ${b.ref}`],
+        cancelled: ['حجزك في بيتش فرشة اتلغى. نتمنى نشوفك مرة تانية!', `اتلغى حجزك ${b.ref}`]
+      }
+    : {
+        hi: `Hi ${b.name},`, ref: 'Reference', day: 'Day', time: 'Time', persons: 'Persons', ticket: 'Open your ticket', cancel: 'Can’t make it? Cancel this booking',
+        gate: 'Show the ticket or reference at the gate. The entrance fee is paid at the beach.',
+        request: ['We got your Farsha beach booking request. We’ll check it and email you the confirmation soon.', `We got your booking request ${b.ref}`],
+        confirmed: ['Your Farsha beach booking is confirmed!', `Confirmed! Your Farsha beach ticket ${b.ref}`],
+        declined: ['Sorry, we can’t confirm your booking request this time. Message us on Instagram if you’d like another time.', `Your booking request ${b.ref}`],
+        cancelled: ['Your Farsha beach booking has been cancelled. We hope to see you another time!', `Booking ${b.ref} cancelled`]
+      }
+  const [message, subject] = T[b.kind]
+  const live = b.kind === 'request' || b.kind === 'confirmed'
+  const links: [string, string][] = [
+    ...(live && b.ticketPath ? [[T.ticket, b.ticketPath] as [string, string]] : []),
+    ...(live && b.cancelPath ? [[T.cancel, b.cancelPath] as [string, string]] : [])
+  ]
+  const rows: [string, string][] = [[T.ref, b.ref], [T.day, day], [T.time, b.slotLabel], [T.persons, String(b.persons)]]
   const html = `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#2a1c14;max-width:520px">
-    <p>${escapeHtml(L.hi)}</p><p><strong>${escapeHtml(b.cancelled ? L.gone : L.ok)}</strong></p>
+    <p>${escapeHtml(T.hi)}</p><p><strong>${escapeHtml(message)}</strong></p>
     <table style="border-collapse:collapse;margin:12px 0">${rows
       .map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#7a6a5c">${escapeHtml(k)}</td><td style="padding:4px 0;font-weight:600" dir="auto">${escapeHtml(v)}</td></tr>`)
       .join('')}</table>
-    ${!b.cancelled && b.ticketPath ? link(b.ticketPath, L.ticket) : ''}
-    ${!b.cancelled ? `<p style="color:#7a6a5c">${escapeHtml(L.gate)}</p>` : ''}
-    ${!b.cancelled && b.cancelPath ? link(b.cancelPath, L.cancel) : ''}
+    ${b.kind === 'confirmed' ? `<p style="color:#7a6a5c">${escapeHtml(T.gate)}</p>` : ''}
+    ${links.map(([label, path]) => `<p style="margin:14px 0"><a href="${origin()}${path}" style="color:#1f7f9a;font-weight:600">${escapeHtml(label)}</a></p>`).join('')}
     <p style="margin-top:24px">Farsha Mountain Lounge · Sharm El-Sheikh</p></div>`
-  const text = [L.hi, b.cancelled ? L.gone : L.ok, ...rows.map(([k, v]) => `${k}: ${v}`), ...(!b.cancelled && b.ticketPath ? [`${L.ticket}: ${origin}${b.ticketPath}`] : []), ...(!b.cancelled && b.cancelPath ? [`${L.cancel}: ${origin}${b.cancelPath}`] : [])].join('\n')
+  const text = [T.hi, message, ...rows.map(([k, v]) => `${k}: ${v}`), ...links.map(([label, path]) => `${label}: ${origin()}${path}`)].join('\n')
 
   const transport = nodemailer.createTransport({ service: 'gmail', auth: { user, pass }, connectionTimeout: TIMEOUT_MS, greetingTimeout: TIMEOUT_MS, socketTimeout: TIMEOUT_MS })
-  await transport.sendMail({ from: { name: 'Farsha Beach', address: user }, to: b.email, subject: L.subject, text, html })
+  await transport.sendMail({ from: { name: 'Farsha Beach', address: user }, to: b.email, subject, text, html })
   return 'sent'
 }
 
-/** Runs every configured channel in parallel. Never throws. */
+/** New request or guest cancel: every configured channel. Confirm / decline: only the guest's email. Never throws. */
 export async function notifyNewBooking(b: BookingNotice) {
-  const channels = { email: sendEmail, whatsapp: sendWhatsApp, telegram: sendTelegram, sheet: appendSheet, webhook: sendWebhook, guest: sendGuestEmail }
-  const names = Object.keys(channels) as (keyof typeof channels)[]
-  const results = await Promise.allSettled(names.map(n => channels[n](b)))
+  const all = { email: sendEmail, whatsapp: sendWhatsApp, telegram: sendTelegram, sheet: appendSheet, webhook: sendWebhook, guest: sendGuestEmail }
+  const channels: Partial<typeof all> = b.kind === 'request' || b.kind === 'cancelled' ? all : { guest: sendGuestEmail }
+  const names = Object.keys(channels) as (keyof typeof all)[]
+  const results = await Promise.allSettled(names.map(n => channels[n]!(b)))
   const summary: Record<string, string> = {}
   results.forEach((r, i) => {
     summary[names[i]] = r.status === 'fulfilled' ? r.value : 'failed'

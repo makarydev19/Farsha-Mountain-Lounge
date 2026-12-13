@@ -13,7 +13,8 @@ import {
   normalizeSettings,
   overCapacity,
   slotLabel,
-  validateBookingInput
+  validateBookingInput,
+  normalizeInstagram
 } from '../src/libs/booking/logic.ts'
 
 const settings = { ...DEFAULT_SETTINGS, minDaysAhead: 0, horizonDays: 10, maxPersons: 10 }
@@ -150,7 +151,7 @@ test('normalizePhone', () => {
 
 test('validateBookingInput: happy path normalises everything', () => {
   const r = validateBookingInput(
-    { name: '  Mona   Ali ', phone: '٠١٠١٢٣٤٥٦٧٨', email: ' Mona@Example.com ', date: '2026-12-05', slotKey: 'midday', persons: '٤', note: ' bday ' },
+    { name: '  Mona   Ali ', phone: '٠١٠١٢٣٤٥٦٧٨', email: ' Mona@Example.com ', instagram: '@Mona.Ali_', date: '2026-12-05', slotKey: 'midday', persons: '٤', note: ' bday ' },
     10
   )
   assert.ok(r.ok)
@@ -158,6 +159,7 @@ test('validateBookingInput: happy path normalises everything', () => {
     name: 'Mona Ali',
     phone: '+201012345678',
     email: 'mona@example.com',
+    instagram: 'https://www.instagram.com/mona.ali_/',
     date: '2026-12-05',
     slotKey: 'midday',
     persons: 4,
@@ -166,14 +168,22 @@ test('validateBookingInput: happy path normalises everything', () => {
 })
 
 test('validateBookingInput: errors', () => {
-  const r = validateBookingInput({ name: 'x', phone: 'abc', email: 'nope', date: '2026-02-30', slotKey: 'a b', persons: 0, note: 'http://a http://b' }, 10)
+  const r = validateBookingInput({ name: 'x', phone: 'abc', email: 'nope', instagram: 'not a handle', date: '2026-02-30', slotKey: 'a b', persons: 0, note: 'http://a http://b' }, 10)
   assert.ok(!r.ok)
-  assert.deepEqual(r.errors, { name: 'invalid', phone: 'invalid', email: 'invalid', date: 'invalid', slotKey: 'invalid', persons: 'range', note: 'invalid' })
+  assert.deepEqual(r.errors, { name: 'invalid', phone: 'invalid', email: 'invalid', instagram: 'invalid', date: 'invalid', slotKey: 'invalid', persons: 'range', note: 'invalid' })
   const empty = validateBookingInput({}, 10)
-  assert.deepEqual(empty.errors, { name: 'required', phone: 'required', date: 'required', slotKey: 'required', persons: 'required' })
+  assert.deepEqual(empty.errors, { name: 'required', phone: 'required', email: 'required', instagram: 'required', date: 'required', slotKey: 'required', persons: 'required' })
   assert.equal(validateBookingInput({ name: 'Visit www.spam.com', phone: '01012345678', date: '2026-12-05', slotKey: 'a', persons: 2 }, 10).errors.name, 'invalid')
   assert.equal(validateBookingInput({ name: 'Ok Name', phone: '01012345678', date: '2026-12-05', slotKey: 'a', persons: 11 }, 10).errors.persons, 'range')
   assert.equal(validateBookingInput(null, 10).ok, false)
+})
+
+test('normalizeInstagram: handles and profile links', () => {
+  const ok = 'https://www.instagram.com/farsha.lounge/'
+  for (const v of ['farsha.lounge', '@farsha.lounge', ' @Farsha.Lounge ', 'instagram.com/farsha.lounge', 'https://www.instagram.com/farsha.lounge/?hl=en', 'http://m.instagram.com/farsha.lounge', 'instagr.am/farsha.lounge'])
+    assert.equal(normalizeInstagram(v), ok, v)
+  for (const v of ['', 'farsha lounge', 'https://facebook.com/farsha', 'instagram.com/p/abc123', '.farsha', 'far..sha', 'a'.repeat(31), 'https://evil.com/instagram.com/x', 42])
+    assert.equal(normalizeInstagram(v), null, String(v))
 })
 
 test('bookingRef is short and readable', () => {
@@ -184,7 +194,7 @@ test('bookingRef is short and readable', () => {
 
 /* ── Cancel links ─────────────────────────────────────────────────────────── */
 import { cancelTooLate } from '../src/libs/booking/logic.ts'
-import { cancelToken, hashIp, validCancelToken } from '../src/libs/booking/token.ts'
+import { cancelToken, hashIp, reviewToken, validCancelToken, validReviewToken } from '../src/libs/booking/token.ts'
 
 test('cancel token: only the right id + secret pass', () => {
   const id = '3f2c1a9e-1b2c-4d5e-8f90-112233445566'
@@ -196,6 +206,14 @@ test('cancel token: only the right id + secret pass', () => {
   assert.equal(validCancelToken(id, tok, ''), false)
   assert.equal(validCancelToken('../drafts.x', tok, 's3cret'), false)
   assert.notEqual(hashIp('1.2.3.4', 'a'), hashIp('1.2.3.4', 'b'))
+})
+
+test('review token: separate from the guest token, so a guest link cannot confirm itself', () => {
+  const id = '3f2c1a9e-1b2c-4d5e-8f90-112233445566'
+  assert.equal(validReviewToken(id, reviewToken(id, 's3cret'), 's3cret'), true)
+  assert.equal(validReviewToken(id, cancelToken(id, 's3cret'), 's3cret'), false)
+  assert.equal(validCancelToken(id, reviewToken(id, 's3cret'), 's3cret'), false)
+  assert.equal(validReviewToken(id, reviewToken(id, 's3cret'), ''), false)
 })
 
 test('cancel is allowed until the slot starts (Cairo time)', () => {

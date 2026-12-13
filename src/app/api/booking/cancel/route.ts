@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     await sanityWriteClient.patch(booking._id).set({ status: 'cancelled', cancelledAt: new Date().toISOString() }).commit()
 
     const sent = await notifyNewBooking({
-      cancelled: true,
+      kind: 'cancelled',
       ref: booking.ref,
       date: booking.date,
       slotLabel: booking.slotLabel,
@@ -29,6 +29,7 @@ export async function POST(req: NextRequest) {
       name: booking.name,
       phone: booking.phone,
       email: booking.email ?? null,
+      instagram: booking.instagram ?? null,
       note: booking.note ?? null,
       locale: booking.locale === 'ar' ? 'ar' : 'en',
       createdAt: new Date().toISOString(),

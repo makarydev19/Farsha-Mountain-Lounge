@@ -307,13 +307,30 @@ export function normalizePhone(value: unknown): string | null {
 /** wa.me link for a normalised phone ("+2010…" → "https://wa.me/2010…"). */
 export const whatsappLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`
 
+/**
+ * Instagram handle or profile link → "https://www.instagram.com/<handle>/". Null when it isn't one.
+ * Accepts "@farsha.lounge", "farsha.lounge", "instagram.com/farsha.lounge", "https://www.instagram.com/farsha.lounge/?hl=en".
+ */
+export function normalizeInstagram(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  let v = value.trim()
+  const url = v.match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:instagram\.com|instagr\.am)\/([^/?#\s]+)\/?(?:[?#].*)?$/i)
+  if (url) v = url[1]
+  else if (/[/:\s]/.test(v)) return null
+  v = v.replace(/^@/, '')
+  // Instagram usernames: letters, digits, "." and "_", up to 30, no leading/trailing or double dot.
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(v) || /^\.|\.$|\.\./.test(v) || ['p', 'reel', 'reels', 'stories', 'explore'].includes(v.toLowerCase())) return null
+  return `https://www.instagram.com/${v.toLowerCase()}/`
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const URLISH = /(https?:\/\/|www\.)/gi
 
 export type BookingInput = {
   name: string
   phone: string
-  email: string | null
+  email: string
+  instagram: string
   date: string
   slotKey: string
   persons: number
@@ -345,7 +362,12 @@ export function validateBookingInput(body: unknown, maxPersons: number): Validat
   }
 
   const emailRaw = clean(b.email).toLowerCase()
-  if (emailRaw && (!EMAIL.test(emailRaw) || emailRaw.length > 120)) errors.email = 'invalid'
+  if (!emailRaw) errors.email = 'required'
+  else if (!EMAIL.test(emailRaw) || emailRaw.length > 120) errors.email = 'invalid'
+
+  const instagram = normalizeInstagram(b.instagram)
+  if (!clean(b.instagram)) errors.instagram = 'required'
+  else if (!instagram) errors.instagram = 'invalid'
 
   const date = clean(b.date)
   if (!date) errors.date = 'required'
@@ -368,7 +390,7 @@ export function validateBookingInput(body: unknown, maxPersons: number): Validat
   if (Object.keys(errors).length) return { ok: false, errors }
   return {
     ok: true,
-    value: { name, phone: phone as string, email: emailRaw || null, date, slotKey, persons, note: noteRaw || null }
+    value: { name, phone: phone as string, email: emailRaw, instagram: instagram as string, date, slotKey, persons, note: noteRaw || null }
   }
 }
 

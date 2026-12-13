@@ -1,12 +1,24 @@
 # Beach bookings: supervisor guide and setup
 
-Guests book the Beach Lounge on **/reservations** (English) and **/ar/reservations** (Arabic). They pay nothing and do not need an account. They pick a day, a time slot and a number of persons, then give their name, a WhatsApp number, and optionally an email and a note. A guest who is signed in with Google gets their name and email filled in for them.
+Guests book the Beach Lounge on **/reservations** (English) and **/ar/reservations** (Arabic). They pay nothing and do not need an account. They pick a day, a time slot and a number of persons, then give their name, a WhatsApp number, their email, their **Instagram profile** (all required) and an optional note. A guest who is signed in with Google gets their name and email filled in for them.
+
+**Every online booking is a request.** It holds its spots straight away, but the guest only gets their confirmed ticket after staff check the request and press **Confirm**:
+
+1. The guest sends the request and sees an "Awaiting confirmation" ticket. They also get a "we got your request" email.
+2. The supervisor gets an email saying "Request to confirm", with the guest's Instagram and a **Review** button.
+3. **Review** opens one page with the guest's details, a **Check Instagram** button, and **Confirm booking** / **Decline**.
+4. **Confirm**: the guest gets the "Confirmed!" email with their ticket. **Decline**: the guest gets a polite "can't confirm" email and the spots are freed.
 
 ---
 
 ## For the supervisor (day to day)
 
 Open **`/studio`** and sign in.
+
+### Confirm or decline requests
+- **From the email (fastest):** tap **Review: confirm or decline**, check the Instagram, then tap **Confirm booking** or **Decline**.
+- **From Studio:** the **Beach bookings** tool shows "N requests waiting for confirmation" at the top, with **Instagram**, **WhatsApp** and **Review** buttons. You can also use **Structure → Beach bookings → ⏳ Requests to confirm**, open a request, and press **Review request (confirm / decline)** at the bottom.
+- A request's Status can't be changed by hand, so the guest is always emailed. If two people press Confirm at the same moment, only the first counts.
 
 ### See today's bookings
 Click **Beach bookings** in the top bar of the Studio, next to "Structure" and "Vision".
@@ -21,7 +33,7 @@ In **Beach bookings**, pick the day and switch on **Close this day**. Guests can
 A **slot closes by itself** when it is full. Capacity is counted in **persons**, not in bookings.
 
 ### Download the day as Excel
-In **Beach bookings**, pick the day and click **Download .xlsx**. The file is built from live data at the moment you click, so it is always up to date. It has these columns: date, time slot, name, persons, phone/WhatsApp, email, status, reference, guest note, staff note and booked-at. Totals per slot are at the bottom.
+In **Beach bookings**, pick the day and click **Download .xlsx**. The file is built from live data at the moment you click, so it is always up to date. It has these columns: date, time slot, name, persons, phone/WhatsApp, email, Instagram, status, reference, guest note, staff note and booked-at. Totals per slot are at the bottom.
 
 ### Cancel, mark arrived or no-show
 Open the booking (from the tool or from **Structure → Beach bookings → Today / Tomorrow / Upcoming…**) and change **Status**. **Cancelled** frees the spots for other guests. Changes save instantly.
@@ -121,8 +133,9 @@ When `RESEND_API_KEY` and `BOOKING_NOTIFY_EMAIL` are set, every new booking and 
 
 ## Guest ticket and confirmation email
 
-- After booking, the guest sees a **ticket** (day, time, persons, name, reference) with **Save as image**, **Google Calendar** and **Apple / Outlook calendar (.ics)** buttons. The same ticket can be reopened at `/reservations/ticket?b=…&t=…` (signed like the cancel link).
-- If the guest typed an email and `GMAIL_USER` + `GMAIL_APP_PASSWORD` are set, they get a confirmation email in their language with links to the ticket and to cancel, and another email if they cancel.
+- After sending a request, the guest sees their ticket stamped **Awaiting confirmation**. Once staff confirm it, the same ticket link shows the full ticket, with **Save as image**, **Google Calendar** and **Apple / Outlook calendar (.ics)** buttons. The ticket can be reopened at `/reservations/ticket?b=…&t=…` (signed like the cancel link).
+- With `GMAIL_USER` + `GMAIL_APP_PASSWORD` set, the guest gets emails in their language: request received, then confirmed (with the ticket and cancel links) or declined, and another email if they cancel.
+- The staff review link (`/reservations/review?b=…&t=…`) uses a different signature from the guest's links, so a guest's ticket link can never confirm itself. It is in the supervisor email and on each request in Studio. Anyone holding that link can confirm or decline, so don't forward those emails.
 - **Gmail App Password:** in the Google account, turn on **2-Step Verification**, then open <https://myaccount.google.com/apppasswords>, create one named "Farsha website", and paste the 16-letter password into `GMAIL_APP_PASSWORD` in Vercel. Gmail allows about 500 emails a day.
 
 ## Guest cancel link and spam limits

@@ -4,7 +4,7 @@
  * without a token, and availability must always be read fresh (a closed day stops bookings at once).
  */
 import { sanityWriteClient } from '@/src/libs/sanity'
-import { validCancelToken } from './token'
+import { validCancelToken, validReviewToken } from './token'
 import { buildDayXlsx, type ExportBooking } from '@/studio/exportXlsx'
 import {
   type AvailabilityPayload,
@@ -26,7 +26,7 @@ export const bookingOpen = () => process.env.BOOKING_OPEN?.trim() === 'true'
 
 const NO_STORE = { cache: 'no-store' as const }
 
-/** Only published, non-cancelled bookings under the private `booking.` path count towards capacity. */
+/** Bookings under the private `booking.` path count towards capacity unless cancelled (or declined, which is stored as cancelled). Pending requests hold their spots. */
 const BOOKING_FILTER = `_type == "booking" && _id in path("booking.*") && status != "cancelled"`
 
 const snapshotQuery = `{
@@ -95,6 +95,7 @@ export async function recentBookingCounts(phone: string, ipHash: string): Promis
 
 export type CancelView = {
   _id: string
+  _rev: string
   ref: string
   status: string
   date: string
@@ -104,18 +105,26 @@ export type CancelView = {
   name: string
   phone: string
   email?: string
+  instagram?: string
   note?: string
   locale?: 'en' | 'ar'
+  createdAt?: string
+  declinedAt?: string
   /** From the current slot settings, for the ticket (falls back to the stored English label). */
   slot?: { start?: string; end?: string; labelEn?: string; labelAr?: string } | null
   tooLate: boolean
 }
 
-/** The booking behind a cancel link, or null when the link is wrong. */
-export async function getBookingForCancel(id: unknown, token: unknown): Promise<CancelView | null> {
-  if (!sanityWriteClient || !validCancelToken(id, token, bookingSecret())) return null
+/** The booking behind a guest's ticket / cancel link, or null when the link is wrong. */
+export const getBookingForCancel = (id: unknown, token: unknown) => (validCancelToken(id, token, bookingSecret()) ? bookingById(id) : Promise.resolve(null))
+
+/** The booking behind the admin's review link (Confirm / Decline), or null when the link is wrong. */
+export const getBookingForReview = (id: unknown, token: unknown) => (validReviewToken(id, token, bookingSecret()) ? bookingById(id) : Promise.resolve(null))
+
+async function bookingById(id: string): Promise<CancelView | null> {
+  if (!sanityWriteClient) return null
   const doc = await sanityWriteClient.fetch<Omit<CancelView, 'tooLate'> | null>(
-    `*[_id == $id][0]{ _id, ref, status, date, slotKey, slotLabel, slotStart, persons, name, phone, email, note, locale,
+    `*[_id == $id][0]{ _id, _rev, ref, status, date, slotKey, slotLabel, slotStart, persons, name, phone, email, instagram, note, locale, createdAt, declinedAt,
       "slot": *[_id == "bookingSettings"][0].slots[_key == ^.slotKey][0]{ start, end, labelEn, labelAr } }`,
     { id: `booking.${id}` },
     NO_STORE
@@ -130,7 +139,7 @@ export async function dayXlsxAttachment(date: string): Promise<{ filename: strin
     const data = await sanityWriteClient.fetch<{ settings: RawSettings; bookings: ExportBooking[] }>(
       `{
         "settings": *[_id == "bookingSettings"][0]{ enabled, horizonDays, minDaysAhead, maxPersons, slots[]{ _key, start, end, capacity, labelEn, labelAr, active } },
-        "bookings": *[_type == "booking" && _id in path("booking.*") && date == $date]{ ref, status, date, slotKey, slotLabel, slotStart, persons, name, phone, email, note, staffNote, createdAt }
+        "bookings": *[_type == "booking" && _id in path("booking.*") && date == $date]{ ref, status, date, slotKey, slotLabel, slotStart, persons, name, phone, email, instagram, note, staffNote, createdAt }
       }`,
       { date },
       NO_STORE

@@ -3,16 +3,18 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { sanityWriteClient } from '@/src/libs/sanity'
 import { bookingRef, checkBookable, overCapacity, validateBookingInput } from '@/src/libs/booking/logic'
 import { LIMITS, bookingOpen, bookingSecret, dayXlsxAttachment, getAvailability, hasDuplicate, rateLimited, recentBookingCounts, slotBookingsInOrder } from '@/src/libs/booking/server'
-import { cancelToken, hashIp } from '@/src/libs/booking/token'
+import { cancelToken, hashIp, reviewToken } from '@/src/libs/booking/token'
 import { bookingLinkPath } from '@/src/libs/booking/calendar'
 import { notifyNewBooking } from '@/src/libs/booking/notify'
+import { siteUrl } from '@/src/libs/metadata'
 
 export const dynamic = 'force-dynamic'
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 
 /**
- * Creates a beach booking. No login, no payment.
+ * Creates a beach booking REQUEST (status "pending", holds its spots). The admin confirms or declines it
+ * on /reservations/review, which emails the guest. No login, no payment.
  * Order: honeypot → rate limit → validation → UNCACHED availability re-check (closed day / full slot)
  * → 24 h limit per phone and per IP (stored in Sanity) → duplicate check → create under the private `booking.` ID path → over-capacity race check → notify.
  */
@@ -69,13 +71,17 @@ export async function POST(req: NextRequest) {
     const createdAt = new Date().toISOString()
     const locale = body.locale === 'ar' ? 'ar' : 'en'
     const userEmail = typeof body.userEmail === 'string' ? body.userEmail.slice(0, 120) : undefined
+    const ticketPath = secret ? bookingLinkPath(locale, 'ticket', uuid, cancelToken(uuid, secret)) : undefined
+    const cancelPath = secret ? bookingLinkPath(locale, 'cancel', uuid, cancelToken(uuid, secret)) : undefined
+    // English on purpose: the review page is for staff.
+    const reviewPath = secret ? bookingLinkPath('en', 'review', uuid, reviewToken(uuid, secret)) : undefined
 
     // `booking.` prefix = sub-path ID: never readable from a public dataset without a token.
     const doc = await sanityWriteClient.create({
       _id: `booking.${uuid}`,
       _type: 'booking',
       ref,
-      status: 'confirmed',
+      status: 'pending',
       date: input.date,
       slotKey: slot.key,
       slotLabel: slot.labelEn,
@@ -83,7 +89,9 @@ export async function POST(req: NextRequest) {
       persons: input.persons,
       name: input.name,
       phone: input.phone,
-      email: input.email ?? undefined,
+      email: input.email,
+      instagram: input.instagram,
+      reviewUrl: reviewPath ? `${siteUrl.replace(/\/$/, '')}${reviewPath}` : undefined,
       note: input.note ?? undefined,
       locale,
       signedInAs: userEmail,
@@ -100,6 +108,7 @@ export async function POST(req: NextRequest) {
     const bookedNow = ordered.reduce((sum, b) => sum + (Number(b.persons) || 0), 0)
 
     const sent = await notifyNewBooking({
+      kind: 'request',
       ref,
       date: input.date,
       slotLabel: slot.labelEn,
@@ -107,14 +116,15 @@ export async function POST(req: NextRequest) {
       name: input.name,
       phone: input.phone,
       email: input.email,
+      instagram: input.instagram,
       note: input.note,
       locale,
       createdAt,
       slotFill: `${bookedNow} / ${slot.capacity}`,
       xlsx: process.env.RESEND_API_KEY ? await dayXlsxAttachment(input.date) : null,
-      ...(secret
-        ? { ticketPath: bookingLinkPath(locale, 'ticket', uuid, cancelToken(uuid, secret)), cancelPath: bookingLinkPath(locale, 'cancel', uuid, cancelToken(uuid, secret)) }
-        : {})
+      ticketPath,
+      cancelPath,
+      reviewPath
     })
     console.info(`[booking] ${ref} notifications:`, JSON.stringify(sent))
 

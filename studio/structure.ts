@@ -35,6 +35,10 @@ export const structure: StructureResolver = S => {
           S.list()
             .title('Beach bookings')
             .items([
+              S.listItem()
+                .title('⏳ Requests to confirm')
+                .id('bookingsPending')
+                .child(bookingList('Requests to confirm', 'status == "pending"', {}, [{ field: 'createdAt', direction: 'asc' }])),
               S.listItem().title('Today').id('bookingsToday').child(bookingList('Today', 'date == $d', { d: today })),
               S.listItem().title('Tomorrow').id('bookingsTomorrow').child(bookingList('Tomorrow', 'date == $d', { d: tomorrow })),
               S.listItem()

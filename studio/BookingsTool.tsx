@@ -11,7 +11,7 @@ import { RefreshIcon } from '@sanity/icons/Refresh'
 import { addDays, cairoNow, isValidDate, normalizeSettings, slotLabel, whatsappLink, type RawSettings } from '@/src/libs/booking/logic'
 import { downloadDayXlsx, groupBySlot, type ExportBooking } from './exportXlsx'
 
-type Row = ExportBooking & { _id: string }
+type Row = ExportBooking & { _id: string; reviewUrl?: string }
 type DayDoc = { _id: string; closed?: boolean }
 type Overview = { date: string; persons: number }
 
@@ -21,13 +21,17 @@ type Data = {
   bookings: Row[]
   upcoming: Overview[]
   upcomingClosed: string[]
+  pending: Row[]
 }
 
 const query = `{
   "settings": *[_id == "bookingSettings"][0]{ enabled, horizonDays, minDaysAhead, maxPersons, slots[]{ _key, start, end, capacity, labelEn, labelAr, active } },
   "days": *[_type == "bookingDay" && date == $date && !(_id in path("drafts.**"))]{ _id, closed },
   "bookings": *[_type == "booking" && _id in path("booking.*") && date == $date] | order(slotStart asc, createdAt asc){
-    _id, ref, status, date, slotKey, slotLabel, slotStart, persons, name, phone, email, note, staffNote, createdAt
+    _id, ref, status, date, slotKey, slotLabel, slotStart, persons, name, phone, email, instagram, note, staffNote, createdAt, reviewUrl
+  },
+  "pending": *[_type == "booking" && _id in path("booking.*") && status == "pending" && date >= $today] | order(date asc, slotStart asc, createdAt asc){
+    _id, ref, status, date, slotLabel, persons, name, phone, instagram, note, createdAt, reviewUrl
   },
   "upcoming": *[_type == "booking" && _id in path("booking.*") && status != "cancelled" && date >= $today && date <= $end]{ date, persons },
   "upcomingClosed": *[_type == "bookingDay" && !(_id in path("drafts.**")) && closed == true && date >= $today && date <= $end].date
@@ -204,6 +208,40 @@ export default function BookingsTool() {
           </Flex>
         </Card>
 
+        {/* Requests waiting for staff: any day */}
+        {(data?.pending.length ?? 0) > 0 && (
+          <Card padding={4} radius={3} shadow={1} tone='caution'>
+            <Stack gap={4}>
+              <Heading size={1}>
+                {data!.pending.length} request{data!.pending.length === 1 ? '' : 's'} waiting for confirmation
+              </Heading>
+              <Text size={1} muted>
+                Check the guest’s Instagram, then Review to confirm or decline. The guest is emailed either way. Requests hold their spots until declined.
+              </Text>
+              {data!.pending.map(b => (
+                <Card key={b._id} padding={3} radius={2} border>
+                  <Flex gap={3} align='center' justify='space-between' wrap='wrap'>
+                    <Stack gap={2}>
+                      <Text weight='semibold'>
+                        {b.name} · {b.persons} pers.
+                      </Text>
+                      <Text size={1}>
+                        {fmtDay(b.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {b.slotLabel} · {b.ref}
+                      </Text>
+                      {b.note && <Text size={1} muted>“{b.note}”</Text>}
+                    </Stack>
+                    <Flex gap={2} wrap='wrap'>
+                      {b.instagram && <Button as='a' href={b.instagram} target='_blank' rel='noreferrer' mode='ghost' text='Instagram' />}
+                      {b.phone && <Button as='a' href={whatsappLink(b.phone)} target='_blank' rel='noreferrer' mode='ghost' text='WhatsApp' />}
+                      {b.reviewUrl && <Button as='a' href={b.reviewUrl} target='_blank' rel='noreferrer' tone='primary' text='Review' />}
+                    </Flex>
+                  </Flex>
+                </Card>
+              ))}
+            </Stack>
+          </Card>
+        )}
+
         {error && (
           <Card padding={3} radius={2} tone='critical'>
             <Text size={1}>{error}</Text>
@@ -248,9 +286,24 @@ export default function BookingsTool() {
                               </a>
                             </Text>
                           )}
+                          {b.instagram && (
+                            <Text size={1}>
+                              <a href={b.instagram} target='_blank' rel='noreferrer'>
+                                Instagram
+                              </a>
+                            </Text>
+                          )}
                           {b.note && <Text size={1} muted>“{b.note}”</Text>}
                           <Text size={0} muted>
-                            {b.ref} · {b.status ?? 'confirmed'}
+                            {b.ref} · {b.status === 'pending' ? 'request: not confirmed yet' : (b.status ?? 'confirmed')}
+                            {b.status === 'pending' && b.reviewUrl && (
+                              <>
+                                {' · '}
+                                <a href={b.reviewUrl} target='_blank' rel='noreferrer'>
+                                  Review
+                                </a>
+                              </>
+                            )}
                           </Text>
                         </Stack>
                       </Card>
@@ -263,7 +316,7 @@ export default function BookingsTool() {
         )}
         <Box>
           <Text size={1} muted>
-            Tip: open a booking to mark it Arrived, No-show or Cancelled (cancelled bookings free their spots). Slots and capacity live in
+            Tip: new requests show at the top until you confirm or decline them. Open a booking to mark it Arrived, No-show or Cancelled (cancelled bookings free their spots). Slots and capacity live in
             “Beach booking settings”.
           </Text>
         </Box>

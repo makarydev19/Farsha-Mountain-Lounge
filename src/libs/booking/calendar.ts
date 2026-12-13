@@ -3,7 +3,7 @@
 const CAIRO_TZ = 'Africa/Cairo'
 
 /** /reservations/ticket?b=…&t=… (or /cancel), Arabic under /ar. Same signed token for both. */
-export const bookingLinkPath = (locale: 'en' | 'ar', kind: 'ticket' | 'cancel', id: string, token: string) =>
+export const bookingLinkPath = (locale: 'en' | 'ar', kind: 'ticket' | 'cancel' | 'review', id: string, token: string) =>
   `${locale === 'ar' ? '/ar' : ''}/reservations/${kind}?b=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`
 
 /** Minutes east of UTC for Africa/Cairo at that instant (Egypt has summer time, so it isn't fixed). */

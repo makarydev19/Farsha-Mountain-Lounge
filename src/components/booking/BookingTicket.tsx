@@ -17,6 +17,10 @@ export type TicketData = {
   persons: number
   name: string
   cancelled?: boolean
+  /** Cancelled by staff (request declined), shows "Not confirmed" instead of "Cancelled". */
+  declined?: boolean
+  /** A request staff haven't confirmed yet. */
+  pending?: boolean
 }
 
 const num = (n: number, locale: Locale) => new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-GB').format(n)
@@ -119,14 +123,18 @@ export default function BookingTicket({ data, locale, ticketUrl, cancelUrl }: { 
           <p className='mt-2 text-sm opacity-80'>{t(copy.ticketGate, locale)}</p>
         </div>
 
-        {data.cancelled && (
-          <span className='display pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 -rotate-12 rounded border-4 border-[#b42318] px-4 py-1 text-4xl text-[#b42318]'>
-            {t(copy.ticketCancelled, locale)}
+        {(data.cancelled || data.pending) && (
+          <span
+            className={`display pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 -rotate-12 rounded border-4 px-4 py-1 text-4xl ${data.cancelled ? 'border-[#b42318] text-[#b42318]' : 'border-[#b45309] bg-bone/80 text-[#b45309]'}`}
+          >
+            {t(data.cancelled ? (data.declined ? copy.ticketDeclined : copy.ticketCancelled) : copy.ticketPending, locale)}
           </span>
         )}
       </div>
 
-      {!data.cancelled && (
+      {data.pending && !data.cancelled && <p className='mt-4 text-center font-semibold'>{t(copy.ticketPendingNote, locale)}</p>}
+
+      {!data.cancelled && !data.pending && (
         <div className='mt-5 flex flex-wrap justify-center gap-2.5'>
           <button type='button' onClick={saveImage} disabled={saving} className='btn bg-navy text-cream disabled:opacity-60'>
             {t(copy.saveImage, locale)}

@@ -27,7 +27,9 @@ export default async function BookingTicketPage({ locale, id, token }: { locale:
               label: (locale === 'ar' ? booking.slot?.labelAr : booking.slot?.labelEn) || booking.slotLabel,
               persons: booking.persons,
               name: booking.name,
-              cancelled
+              cancelled,
+              declined: Boolean(booking.declinedAt),
+              pending: booking.status === 'pending'
             }}
             ticketUrl={bookingLinkPath(locale, 'ticket', id as string, token as string)}
             cancelUrl={booking.tooLate || cancelled ? undefined : bookingLinkPath(locale, 'cancel', id as string, token as string)}

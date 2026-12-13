@@ -7,11 +7,11 @@ import { booking as copy, links, reservations, t } from '@/src/content/site'
 import { bookingLinkPath } from '@/src/libs/booking/calendar'
 import BookingTicket, { type TicketData } from '../booking/BookingTicket'
 import type { AvailabilityPayload, DayAvailability, FieldError, SlotAvailability } from '@/src/libs/booking/logic'
-import { normalizePhone } from '@/src/libs/booking/logic'
+import { normalizeInstagram, normalizePhone } from '@/src/libs/booking/logic'
 import { cn } from '@/src/libs/utils'
 import { ArrowIcon, InstagramIcon, PhoneIcon, UsersIcon } from '../ui/Icons'
 
-type Field = 'name' | 'phone' | 'email' | 'note' | 'date' | 'slotKey' | 'persons'
+type Field = 'name' | 'phone' | 'email' | 'instagram' | 'note' | 'date' | 'slotKey' | 'persons'
 type Avail = { status: 'loading' } | { status: 'offline' } | { status: 'ready'; data: AvailabilityPayload }
 type Done = { ticket: TicketData; ticketUrl?: string; cancelUrl?: string; emailed?: string }
 
@@ -104,12 +104,14 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
   const name = values.name ?? session?.user?.name ?? ''
   const email = values.email ?? session?.user?.email ?? ''
   const phone = values.phone ?? ''
+  const instagram = values.instagram ?? ''
   const note = values.note ?? ''
 
   const label: Record<Field, string> = {
     name: t(copy.name, locale),
     phone: t(copy.phone, locale),
     email: t(copy.email, locale),
+    instagram: t(copy.instagram, locale),
     note: t(copy.note, locale),
     date: t(copy.stepDay, locale),
     slotKey: t(copy.stepTime, locale),
@@ -124,7 +126,9 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
       case 'phone':
         return !v.trim() ? fill(copy.errRequired, locale, { field: lower(label.phone) }) : normalizePhone(v) ? '' : t(copy.errPhone, locale)
       case 'email':
-        return v.trim() && !EMAIL.test(v.trim()) ? t(copy.errEmail, locale) : ''
+        return !v.trim() ? fill(copy.errRequired, locale, { field: lower(label.email) }) : EMAIL.test(v.trim()) ? '' : t(copy.errEmail, locale)
+      case 'instagram':
+        return !v.trim() ? fill(copy.errRequired, locale, { field: lower(label.instagram) }) : normalizeInstagram(v) ? '' : t(copy.errInstagram, locale)
       case 'note':
         return v.length > 500 ? t(copy.errNote, locale) : ''
       case 'date':
@@ -137,7 +141,7 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
       }
     }
   }
-  const current: Record<Field, string> = { name, phone, email, note, date, slotKey, persons: String(persons) }
+  const current: Record<Field, string> = { name, phone, email, instagram, note, date, slotKey, persons: String(persons) }
 
   const set = (f: Field, v: string) => {
     setValues(prev => ({ ...prev, [f]: v }))
@@ -179,7 +183,7 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const order: Field[] = ['date', 'slotKey', 'persons', 'name', 'phone', 'email', 'note']
+    const order: Field[] = ['date', 'slotKey', 'persons', 'name', 'phone', 'email', 'instagram', 'note']
     const next = Object.fromEntries(order.map(f => [f, validate(f, current[f])])) as Record<Field, string>
     setErrors(next)
     const firstBad = order.find(f => next[f])
@@ -197,6 +201,7 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
           name,
           phone,
           email,
+          instagram,
           note,
           date,
           slotKey,
@@ -211,12 +216,12 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
       if (res.ok && body.ok) {
         const link = (kind: 'ticket' | 'cancel') => (body.cancel ? bookingLinkPath(locale, kind, body.cancel.id, body.cancel.token) : undefined)
         setDone({
-          ticket: { ref: body.booking.ref, date, start: slot?.start ?? '', end: slot?.end ?? '', label: slot ? slotName(slot, locale) : '', persons, name: name.trim() },
+          ticket: { ref: body.booking.ref, date, start: slot?.start ?? '', end: slot?.end ?? '', label: slot ? slotName(slot, locale) : '', persons, name: name.trim(), pending: true },
           ticketUrl: link('ticket'),
           cancelUrl: link('cancel'),
           emailed: body.emailed ? email.trim() : undefined
         })
-        setValues(prev => ({ name: prev.name, phone: prev.phone, email: prev.email }))
+        setValues(prev => ({ name: prev.name, phone: prev.phone, email: prev.email, instagram: prev.instagram }))
         setReload(r => r + 1)
         toast.success(t(copy.doneTitle, locale))
         return
@@ -226,6 +231,7 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
           name: copy.errName,
           phone: copy.errPhone,
           email: copy.errEmail,
+          instagram: copy.errInstagram,
           note: copy.errNote,
           date: copy.errDate,
           slotKey: copy.errSlot,
@@ -479,7 +485,29 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
               {label.email}
             </label>
             <input id={`${uid}-email`} type='email' autoComplete='email' dir='ltr' maxLength={120} placeholder='name@example.com' value={email} onChange={e => set('email', e.target.value)} onBlur={() => blur('email')} {...aria('email')} className='field rtl:text-end' />
-            {err('email')}
+            {errors.email ? err('email') : <p className='mt-1.5 text-sm opacity-70'>{t(copy.emailHint, locale)}</p>}
+          </div>
+          <div className='sm:col-span-2'>
+            <label htmlFor={`${uid}-instagram`} className='mb-1.5 block font-semibold'>
+              {label.instagram}
+            </label>
+            <input
+              id={`${uid}-instagram`}
+              type='text'
+              inputMode='url'
+              autoCapitalize='none'
+              autoCorrect='off'
+              spellCheck={false}
+              dir='ltr'
+              maxLength={120}
+              placeholder='@yourname'
+              value={instagram}
+              onChange={e => set('instagram', e.target.value)}
+              onBlur={() => blur('instagram')}
+              {...aria('instagram')}
+              className='field rtl:text-end'
+            />
+            {errors.instagram ? err('instagram') : <p className='mt-1.5 text-sm opacity-70'>{t(copy.instagramHint, locale)}</p>}
           </div>
           <div className='sm:col-span-2'>
             <label htmlFor={`${uid}-note`} className='mb-1.5 block font-semibold'>

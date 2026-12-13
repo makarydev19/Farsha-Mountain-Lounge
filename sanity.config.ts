@@ -5,6 +5,7 @@ import { CalendarIcon } from '@sanity/icons/Calendar'
 import { schemaTypes } from './schemas'
 import { structure } from './studio/structure'
 import BookingsTool from './studio/BookingsTool'
+import { reviewBookingAction } from './studio/reviewBookingAction'
 
 export default defineConfig({
   name: 'default',
@@ -32,7 +33,7 @@ export default defineConfig({
     // Singletons are opened from the structure, never created from the global "+" menu.
     newDocumentOptions: prev => prev.filter(t => !['siteSettings', 'bookingSettings', 'booking'].includes(t.templateId)),
     actions: (prev, ctx) => {
-      if (ctx.schemaType === 'booking') return prev.filter(a => a.action !== 'duplicate')
+      if (ctx.schemaType === 'booking') return [reviewBookingAction, ...prev.filter(a => a.action !== 'duplicate')]
       if (ctx.schemaType === 'siteSettings' || ctx.schemaType === 'bookingSettings') {
         return prev.filter(a => a.action !== 'duplicate' && a.action !== 'delete')
       }
