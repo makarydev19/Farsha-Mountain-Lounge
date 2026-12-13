@@ -36,7 +36,7 @@ export default function Walk({ locale }: { locale: Locale }) {
   let row = 0
 
   return (
-    <section id='walk' data-walk className='walk relative overflow-x-clip bg-[#f3e9d7] py-20 text-[#2a1c14] lg:pt-28 lg:pb-24'>
+    <section id='walk' data-walk className='walk relative overflow-x-clip bg-[#f3e9d7] py-20 text-[#151d4a] lg:pt-28 lg:pb-24'>
       <div className='wrap'>
         <SectionLabel>{t(walk.label, locale)}</SectionLabel>
         <div className='mt-5 flex flex-wrap items-end justify-between gap-4'>
@@ -179,7 +179,7 @@ function Lantern() {
         <radialGradient id='walk-flame' cx='0.5' cy='0.6' r='0.65'>
           <stop offset='0' stopColor='#fff1c9' />
           <stop offset='0.45' stopColor='#f2a93b' />
-          <stop offset='1' stopColor='#a5521b' />
+          <stop offset='1' stopColor='#a8781e' />
         </radialGradient>
       </defs>
       <path d='M20 0v7' stroke='#8a6640' strokeWidth='2' />

@@ -8,7 +8,7 @@ export default function ComingSoon() {
   return (
     <section className='night-sky relative isolate flex min-h-svh items-center overflow-hidden text-cream'>
       <ArabianNight />
-      <div className='wrap relative z-10 flex flex-col items-center py-24 text-center'>
+      <div className='wrap relative z-10 flex flex-col items-center pt-44 pb-28 text-center sm:py-24'>
         <span role='img' aria-label={brand.name.en} className='mark mark-plaque w-64 sm:w-80' />
         <p className='ruqaa text-gold mt-8 text-4xl sm:text-5xl' lang='ar' dir='rtl'>
           {brand.slogan}

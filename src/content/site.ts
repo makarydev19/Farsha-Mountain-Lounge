@@ -191,8 +191,8 @@ export const farshas = {
       {
         title: { en: 'Required reservations', ar: 'لازم حجز' },
         body: {
-          en: 'Farsha Beach Lounge requires reservations a day in advance to ensure availability of sun beds. Book online on our beach bookings page, or send the day and time you would like on Instagram or Facebook.',
-          ar: 'بيتش لاونج محتاج حجز قبلها بيوم علشان نضمن الشيزلونج. احجز أونلاين من صفحة حجز البيتش، أو ابعتلنا اليوم والميعاد اللي تحبه على إنستجرام أو فيسبوك.'
+          en: 'Farsha Beach Lounge requires reservations a day in advance to ensure availability of sun beds. Book online right here, or send the day and time you would like on Instagram.',
+          ar: 'بيتش لاونج محتاج حجز قبلها بيوم علشان نضمن الشيزلونج. احجز أونلاين من هنا، أو ابعتلنا اليوم والميعاد اللي تحبه على إنستجرام.'
         }
       },
       {

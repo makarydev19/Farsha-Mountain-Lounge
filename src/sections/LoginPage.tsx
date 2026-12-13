@@ -101,7 +101,7 @@ export default function LoginPage({
             </h1>
             <p
               data-hero-line
-              className='hand mt-5 inline-block -rotate-1 rounded bg-amber px-4 py-1 text-[1.4rem] text-[#2a1c14] sm:text-3xl rtl:font-display rtl:text-xl rtl:sm:text-2xl'
+              className='hand mt-5 inline-block -rotate-1 rounded bg-amber px-4 py-1 text-[1.4rem] text-[#151d4a] sm:text-3xl rtl:font-display rtl:text-xl rtl:sm:text-2xl'
             >
               {t(login.optional, locale)}
             </p>

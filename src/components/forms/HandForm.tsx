@@ -104,7 +104,7 @@ export default function HandForm(props: Props) {
                           change(f, String(n))
                           setErrors(prev => ({ ...prev, [f.id]: '' }))
                         }}
-                        className={cn('flex size-11 items-center justify-center rounded transition-transform hover:scale-110', active ? 'text-[#d97706]' : 'text-[#2a1c14]/35')}
+                        className={cn('flex size-11 items-center justify-center rounded transition-transform hover:scale-110', active ? 'text-[#a8781e]' : 'text-[#151d4a]/35')}
                       >
                         <StarIcon filled={active} width={30} height={30} />
                       </button>

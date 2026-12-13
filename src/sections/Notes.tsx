@@ -26,7 +26,7 @@ export default function Notes({ locale, reviews }: { locale: Locale; reviews: Re
 
           <div data-reveal='up' className='note relative self-start rounded-sm px-6 pt-8 pb-8 sm:px-8 lg:[rotate:1deg]'>
             <h3 className='display text-4xl'>{t(notes.formTitle, locale)}</h3>
-            <p className='mt-1 mb-6 text-[#5a4334]'>{t(notes.formHint, locale)}</p>
+            <p className='mt-1 mb-6 text-[#4a5180]'>{t(notes.formHint, locale)}</p>
             <ReviewForm locale={locale} />
           </div>
         </div>

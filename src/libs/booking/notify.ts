@@ -226,13 +226,13 @@ async function sendGuestEmail(b: BookingNotice) {
     ...(live && b.cancelPath ? [[T.cancel, b.cancelPath] as [string, string]] : [])
   ]
   const rows: [string, string][] = [[T.ref, b.ref], [T.day, day], [T.time, b.slotLabel], [T.persons, String(b.persons)]]
-  const html = `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#2a1c14;max-width:520px">
+  const html = `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#151d4a;max-width:520px">
     <p>${escapeHtml(T.hi)}</p><p><strong>${escapeHtml(message)}</strong></p>
     <table style="border-collapse:collapse;margin:12px 0">${rows
-      .map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#7a6a5c">${escapeHtml(k)}</td><td style="padding:4px 0;font-weight:600" dir="auto">${escapeHtml(v)}</td></tr>`)
+      .map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#6b7095">${escapeHtml(k)}</td><td style="padding:4px 0;font-weight:600" dir="auto">${escapeHtml(v)}</td></tr>`)
       .join('')}</table>
-    ${b.kind === 'confirmed' ? `<p style="color:#7a6a5c">${escapeHtml(T.gate)}</p>` : ''}
-    ${links.map(([label, path]) => `<p style="margin:14px 0"><a href="${origin()}${path}" style="color:#1f7f9a;font-weight:600">${escapeHtml(label)}</a></p>`).join('')}
+    ${b.kind === 'confirmed' ? `<p style="color:#6b7095">${escapeHtml(T.gate)}</p>` : ''}
+    ${links.map(([label, path]) => `<p style="margin:14px 0"><a href="${origin()}${path}" style="color:#23306b;font-weight:600">${escapeHtml(label)}</a></p>`).join('')}
     <p style="margin-top:24px">Farsha Mountain Lounge · Sharm El-Sheikh</p></div>`
   const text = [T.hi, message, ...rows.map(([k, v]) => `${k}: ${v}`), ...links.map(([label, path]) => `${label}: ${origin()}${path}`)].join('\n')
 

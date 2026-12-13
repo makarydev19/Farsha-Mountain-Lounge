@@ -26,7 +26,7 @@ export default async function CancelBookingPage({ locale, id, token }: { locale:
   return (
     <section className='section grain bg-paper pt-36'>
       <div className='wrap max-w-xl'>
-        <div className='rounded-md bg-bone px-5 pt-9 pb-8 text-center text-[#2a1c14] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-10'>
+        <div className='rounded-md bg-bone px-5 pt-9 pb-8 text-center text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-10'>
           <h1 className='display text-4xl sm:text-5xl'>{t(copy.cancelTitle, locale)}</h1>
           {booking && (
             <>

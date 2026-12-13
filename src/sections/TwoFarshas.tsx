@@ -17,7 +17,7 @@ function Venue({ locale, which }: { locale: Locale; which: 'mountain' | 'beach' 
       className={
         night
           ? 'venue-mountain grain relative overflow-hidden bg-cave text-[#f6e7cf] [--grain-opacity:0.5]'
-          : 'venue-beach grain relative overflow-hidden bg-sand text-[#2a1c14] [--grain-opacity:1]'
+          : 'venue-beach grain relative overflow-hidden bg-sand text-[#151d4a] [--grain-opacity:1]'
       }
     >
       {night && (

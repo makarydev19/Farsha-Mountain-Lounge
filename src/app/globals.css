@@ -16,21 +16,26 @@
   --font-hand: 'Caveat Brush', 'Rubik Variable', cursive;
   --font-body: 'Rubik Variable', system-ui, sans-serif;
 
+  /* Two brand colours: navy and gold (plus cream/sand neutrals). Change the pair here.
+     The older names below are kept as aliases so every component follows the pair. */
   --color-navy: #23306b;
   --color-navy-deep: #151d4a;
+  --color-gold: #d9a441;
+  --color-gold-deep: #a8781e;
+  --color-gold-light: #f0c96e;
   --color-cream: #f4ead5;
-  --color-sea: #1f8fae;
-  --color-sea-deep: #146e88;
-  --color-sea-bright: #3fb3cf;
   --color-sand: #e9dcc6;
-  --color-amber: #f2a93b;
-  --color-ember: #d9481c;
-  --color-blood: #8e1b10;
-  --color-cave: #140806;
-  --color-sky: #0b1236;
-  --color-bloom: #c2266e;
-  --color-wood: #7a5232;
   --color-bone: #fbf6ec;
+  --color-sea: var(--color-navy);
+  --color-sea-deep: var(--color-navy-deep);
+  --color-sea-bright: var(--color-gold-light);
+  --color-amber: var(--color-gold);
+  --color-ember: var(--color-gold-deep);
+  --color-blood: var(--color-navy-deep);
+  --color-cave: #070b24;
+  --color-sky: #0b1030;
+  --color-bloom: var(--color-gold);
+  --color-wood: var(--color-gold-deep);
 
   --ease-hand: cubic-bezier(0.2, 0.8, 0.2, 1);
   --breakpoint-xs: 25rem;
@@ -52,19 +57,23 @@
 :root,
 html[data-mode='night'] {
   color-scheme: dark;
-  --paper: #140806;
-  --paper-2: #22100b;
-  --paper-3: #2e150d;
-  --ink: #f6e7cf;
-  --ink-soft: #d9bfa0;
-  --accent: #f2a93b;
-  --accent-ink: #f6b75a;
-  --accent-2: #d9481c;
-  --on-accent: #1a0b06;
-  --line: rgb(246 231 207 / 0.16);
-  --glow: rgb(242 169 59 / 0.38);
-  --grain-opacity: 0.55;
-  --header-bg: rgb(20 8 6 / 0.94);
+  /* Arabian night: deep navy sky, gold lantern light */
+  --paper: #0b1030;
+  --paper-2: #121a46;
+  --paper-3: #19225a;
+  --ink: #f4ead5;
+  --ink-soft: #cfc9dc;
+  --accent: var(--color-gold);
+  --accent-ink: var(--color-gold-light);
+  --accent-2: var(--color-gold);
+  --on-accent: #0b1030;
+  --line: rgb(217 164 65 / 0.2);
+  --glow: rgb(217 164 65 / 0.4);
+  --grain-opacity: 0.35;
+  --header-bg: rgb(11 16 48 / 0.94);
+  --gold: var(--color-gold);
+  --gold-deep: var(--color-gold-deep);
+  --skyline: #050818;
 }
 
 html[data-mode='day'] {
@@ -72,14 +81,14 @@ html[data-mode='day'] {
   --paper: #f3e9d7;
   --paper-2: #e8d8bc;
   --paper-3: #dcc8a6;
-  --ink: #2a1c14;
-  --ink-soft: #5a4334;
-  --accent: #1f8fae;
-  --accent-ink: #11657d;
-  --accent-2: #c2410c;
+  --ink: #151d4a;
+  --ink-soft: #4a5180;
+  --accent: var(--color-navy);
+  --accent-ink: var(--color-navy);
+  --accent-2: var(--color-gold-deep);
   --on-accent: #ffffff;
-  --line: rgb(42 28 20 / 0.16);
-  --glow: rgb(63 179 207 / 0.3);
+  --line: rgb(21 29 74 / 0.16);
+  --glow: rgb(35 48 107 / 0.3);
   --grain-opacity: 1;
   --header-bg: rgb(243 233 215 / 0.95);
 }
@@ -255,9 +264,9 @@ html[data-mode='day'] .only-night {
 }
 
 /* Antique enamel street plate (Canva design): flat enamel, cream keyline, brass rivets in the corners.
-   Sea by default; .plank-navy / .plank-rust pick the other enamel colours. */
+   Navy by default; .plank-gold is the other enamel colour (navy lettering). */
 .plank {
-  --plate: #1f7f9a;
+  --plate: var(--color-navy);
   --rivet: radial-gradient(circle, #f1d59a 0, #a77b3c 1.6px, #5a3e1a 2.8px, transparent 3.4px);
   position: relative;
   color: var(--color-cream);
@@ -274,14 +283,12 @@ html[data-mode='day'] .only-night {
     0 1px 0 rgb(0 0 0 / 0.2),
     0 10px 20px -12px rgb(20 10 5 / 0.6);
 }
-.plank-sea {
-  --plate: #1f7f9a;
-}
 .plank-navy {
   --plate: var(--color-navy);
 }
-.plank-rust {
-  --plate: #b8461d;
+.plank-gold {
+  --plate: var(--color-gold);
+  color: var(--color-navy-deep);
 }
 
 /* Hanging sign: two short brass chains, each from its own rivet */
@@ -350,9 +357,9 @@ html[data-mode='day'] .only-night {
 /* Paper note (reviews, forms) */
 .note {
   background:
-    linear-gradient(transparent 31px, rgb(42 28 20 / 0.08) 32px) 0 0 / 100% 32px,
+    linear-gradient(transparent 31px, rgb(21 29 74 / 0.08) 32px) 0 0 / 100% 32px,
     #fbf3e1;
-  color: #2a1c14;
+  color: #151d4a;
   box-shadow: 0 16px 30px -18px rgb(0 0 0 / 0.6);
 }
 
@@ -467,17 +474,17 @@ html[data-mode='day'] .only-night {
 .field {
   width: 100%;
   border-radius: 6px;
-  border: 2px solid rgb(42 28 20 / 0.22);
+  border: 2px solid rgb(21 29 74 / 0.22);
   background: rgb(255 255 255 / 0.65);
   padding: 0.8rem 1rem;
-  color: #2a1c14;
+  color: #151d4a;
   font-size: 1rem;
   transition: border-color 0.2s;
 }
 .field:focus {
   outline: none;
-  border-color: #1f8fae;
-  box-shadow: 0 0 0 3px rgb(31 143 174 / 0.25);
+  border-color: var(--color-navy);
+  box-shadow: 0 0 0 3px rgb(35 48 107 / 0.25);
 }
 .field[aria-invalid='true'] {
   border-color: #b42318;
@@ -537,7 +544,7 @@ html.reveal-all [data-hero-line] {
    clipped to it, stepping down left/right. Fixed cream palette in both modes. Logical
    properties only, so /ar mirrors for free. */
 .walk {
-  --walk-ink: #2a1c14;
+  --walk-ink: #151d4a;
   --rope-a: #b48a5a;
   --rope-b: #8a6640;
 }
@@ -589,7 +596,7 @@ html.reveal-all [data-hero-line] {
   width: 6px;
   border-radius: 3px;
   background: repeating-linear-gradient(-58deg, var(--rope-a) 0 3px, var(--rope-b) 3px 6px);
-  box-shadow: 2px 0 2px -1px rgb(42 28 20 / 0.25);
+  box-shadow: 2px 0 2px -1px rgb(21 29 74 / 0.25);
 }
 .walk-rope::before {
   /* the post the rope is tied to at the top of the stairs */
@@ -898,11 +905,11 @@ html.reveal-all [data-hero-line] {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #2a1c14;
+  color: #151d4a;
   overflow: hidden;
 }
 .walk-dialog::backdrop {
-  background: rgb(42 28 20 / 0.92);
+  background: rgb(21 29 74 / 0.92);
 }
 .walk-dialog[open] .walk-dialog-card {
   animation: walk-drop 0.55s var(--ease-hand) both;
@@ -979,7 +986,7 @@ html[data-mode='day'] .login-card-body {
     radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.55), transparent 60%),
     url('/textures/paper.webp') 0 0 / 200px 200px,
     #fbf3e1;
-  color: #2a1c14;
+  color: #151d4a;
   box-shadow:
     0 1px 1px rgb(0 0 0 / 0.08),
     0 24px 44px -20px rgb(0 0 0 / 0.75);
@@ -1019,4 +1026,106 @@ html[data-mode='day'] .login-alert {
 /* On the navy plaque an amber focus ring would vanish against the amber button. */
 html[data-mode='night'] .login-card-body :focus-visible {
   outline-color: var(--color-cream);
+}
+
+/* ── Arabian night (dark site): stars, crescent, lanterns, skyline ─────────── */
+.night-sky {
+  background:
+    radial-gradient(120% 70% at 75% 0%, rgb(217 164 65 / 0.12), transparent 60%),
+    linear-gradient(180deg, #050818 0%, #0b1030 45%, #151d4a 100%);
+}
+.arabian-night {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.stars {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+.stars-a {
+  background-image:
+    radial-gradient(1.4px 1.4px at 22px 36px, #fff, transparent),
+    radial-gradient(1px 1px at 120px 80px, #f4ead5, transparent),
+    radial-gradient(1.6px 1.6px at 170px 20px, #f0c96e, transparent),
+    radial-gradient(1px 1px at 60px 150px, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 200px 190px, #f4ead5, transparent);
+  background-size: 230px 230px;
+  animation: twinkle 4.5s ease-in-out infinite alternate;
+}
+.stars-b {
+  background-image:
+    radial-gradient(1px 1px at 40px 90px, #fff, transparent),
+    radial-gradient(1.8px 1.8px at 150px 140px, #f0c96e, transparent),
+    radial-gradient(1px 1px at 260px 40px, #f4ead5, transparent),
+    radial-gradient(1.3px 1.3px at 300px 260px, #fff, transparent);
+  background-size: 340px 340px;
+  opacity: 0.7;
+  animation: twinkle 6s ease-in-out -2s infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+/* Crescent: a circle's shadow, lit gold */
+.moon {
+  position: absolute;
+  top: 9%;
+  inset-inline-end: 12%;
+  width: clamp(56px, 8vw, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: calc(clamp(56px, 8vw, 96px) * -0.22) calc(clamp(56px, 8vw, 96px) * 0.12) 0 0 var(--color-gold-light);
+  filter: drop-shadow(0 0 18px rgb(240 201 110 / 0.55));
+  rotate: -18deg;
+}
+.lanterns {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 6%;
+  display: flex;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+.lantern {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: lantern-sway 5s ease-in-out var(--delay, 0s) infinite alternate;
+}
+.lantern-rope {
+  width: 2px;
+  height: var(--rope, 80px);
+  background: linear-gradient(var(--color-gold-deep), var(--color-gold));
+}
+.lantern-svg {
+  width: clamp(38px, 5vw, 58px);
+  margin-top: -18px;
+  filter: drop-shadow(0 0 14px rgb(240 201 110 / 0.75)) drop-shadow(0 0 40px rgb(217 164 65 / 0.35));
+  animation: lantern-glow 3.2s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes lantern-sway {
+  from { rotate: -3deg; }
+  to { rotate: 3deg; }
+}
+@keyframes lantern-glow {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
+}
+.skyline {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(120px, 22vw, 240px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stars,
+  .lantern,
+  .lantern-svg {
+    animation: none;
+  }
 }

@@ -44,12 +44,12 @@ export default function Story({ locale }: { locale: Locale }) {
                     className='object-cover sepia-[0.25]'
                   />
                 </div>
-                <figcaption className='space-y-1 px-1 pt-4 text-[#2a1c14]'>
+                <figcaption className='space-y-1 px-1 pt-4 text-[#151d4a]'>
                   <span className='display block text-2xl leading-tight' lang='en' dir='ltr'>
                     “{story.press.headline}”
                   </span>
                   {locale === 'ar' && <span className='block text-lg font-semibold'>«{story.press.headlineAr}»</span>}
-                  <span className='block text-sm text-[#5a4334]'>{t(story.press.source, locale)}</span>
+                  <span className='block text-sm text-[#4a5180]'>{t(story.press.source, locale)}</span>
                 </figcaption>
               </div>
             </figure>
@@ -69,7 +69,7 @@ export default function Story({ locale }: { locale: Locale }) {
                       className='object-cover'
                     />
                   </div>
-                  <figcaption className='hand absolute inset-x-0 bottom-2 text-center text-xl text-[#2a1c14]'>
+                  <figcaption className='hand absolute inset-x-0 bottom-2 text-center text-xl text-[#151d4a]'>
                     {String(i + 1).padStart(2, '0')}
                   </figcaption>
                 </figure>

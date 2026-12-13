@@ -39,7 +39,7 @@ export default function Hero({ locale, notice }: { locale: Locale; notice?: stri
           <LazyVideo src='/assets/beach2.mp4' mode='day' media={MOBILE} className='absolute inset-0 h-full w-full object-cover' />
         </div>
         {/* legibility: warm vignette, no blur */}
-        <div className='absolute inset-0 bg-[linear-gradient(180deg,rgb(10_4_2/0.55)_0%,rgb(10_4_2/0.05)_35%,rgb(10_4_2/0.15)_55%,rgb(10_4_2/0.85)_100%)]' />
+        <div className='absolute inset-0 bg-[linear-gradient(180deg,rgb(7_11_36/0.55)_0%,rgb(7_11_36/0.05)_35%,rgb(7_11_36/0.15)_55%,rgb(7_11_36/0.85)_100%)]' />
         <div className='only-day absolute inset-0 bg-[linear-gradient(90deg,rgb(20_40_50/0.45),transparent_60%)] rtl:bg-[linear-gradient(270deg,rgb(20_40_50/0.45),transparent_60%)]' />
       </div>
 
@@ -72,7 +72,7 @@ export default function Hero({ locale, notice }: { locale: Locale; notice?: stri
             <span className='only-day'>{t(hero.lineDay, locale)}</span>
           </p>
           {notice && (
-            <p data-hero-item className='hand mt-4 inline-block -rotate-1 rounded bg-cream px-3 py-1 text-xl text-[#2a1c14]'>
+            <p data-hero-item className='hand mt-4 inline-block -rotate-1 rounded bg-cream px-3 py-1 text-xl text-[#151d4a]'>
               {notice}
             </p>
           )}
@@ -101,7 +101,7 @@ export default function Hero({ locale, notice }: { locale: Locale; notice?: stri
               />
               <LazyVideo src='/assets/beach2.mp4' mode='day' media={DESKTOP} className='absolute inset-0 h-full w-full object-cover' />
             </div>
-            <figcaption className='hand absolute inset-x-0 bottom-1.5 text-center text-xl text-[#2a1c14]'>
+            <figcaption className='hand absolute inset-x-0 bottom-1.5 text-center text-xl text-[#151d4a]'>
               {t({ en: 'down at the beach', ar: 'تحت على البحر' }, locale)}
             </figcaption>
           </figure>

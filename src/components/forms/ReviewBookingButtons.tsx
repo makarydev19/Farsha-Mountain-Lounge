@@ -25,7 +25,7 @@ export default function ReviewBookingButtons({ id, token }: { id: string; token:
     <div className='mt-7'>
       {state.error && <p className='mb-4 text-center text-sm font-medium text-[#b42318]' role='alert'>{state.error}</p>}
       <div className='flex flex-wrap justify-center gap-3'>
-        <button type='button' onClick={() => send('confirm')} disabled={!!state.busy} className='btn bg-[#1f7a3d] text-cream disabled:opacity-60'>
+        <button type='button' onClick={() => send('confirm')} disabled={!!state.busy} className='btn bg-[#23306b] text-cream disabled:opacity-60'>
           {state.busy === 'confirm' ? 'Confirming…' : 'Confirm booking'}
         </button>
         <button type='button' onClick={() => send('decline')} disabled={!!state.busy} className='btn bg-[#b42318] text-cream disabled:opacity-60'>

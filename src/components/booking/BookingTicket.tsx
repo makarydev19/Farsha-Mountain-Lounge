@@ -83,11 +83,11 @@ export default function BookingTicket({ data, locale, ticketUrl, cancelUrl }: { 
       .then(() => toast.success(t(copy.cancelCopied, locale)))
       .catch(() => undefined)
 
-  const row = 'flex items-baseline justify-between gap-4 border-b border-dashed border-[#2a1c14]/20 py-2.5 last:border-0'
+  const row = 'flex items-baseline justify-between gap-4 border-b border-dashed border-[#151d4a]/20 py-2.5 last:border-0'
 
   return (
     <div className='mx-auto w-full max-w-md'>
-      <div ref={card} className='relative overflow-hidden rounded-md bg-bone text-[#2a1c14] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)]'>
+      <div ref={card} className='relative overflow-hidden rounded-md bg-bone text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)]'>
         <div className='flex items-center justify-between bg-navy px-5 py-3 text-cream'>
           <span className='display text-2xl'>{t(copy.ticketTitle, locale)}</span>
           <span className='eyebrow opacity-80'>Farsha · Sharm</span>
@@ -113,7 +113,7 @@ export default function BookingTicket({ data, locale, ticketUrl, cancelUrl }: { 
         </div>
 
         {/* Perforation: the tear line between ticket and stub */}
-        <div aria-hidden className='relative mx-5 border-t-2 border-dashed border-[#2a1c14]/30' />
+        <div aria-hidden className='relative mx-5 border-t-2 border-dashed border-[#151d4a]/30' />
 
         <div className='px-5 pt-4 pb-5 text-center'>
           <p className='eyebrow opacity-70'>{t(copy.doneRef, locale)}</p>
@@ -125,7 +125,7 @@ export default function BookingTicket({ data, locale, ticketUrl, cancelUrl }: { 
 
         {(data.cancelled || data.pending) && (
           <span
-            className={`display pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 -rotate-12 rounded border-4 px-4 py-1 text-4xl ${data.cancelled ? 'border-[#b42318] text-[#b42318]' : 'border-[#b45309] bg-bone/80 text-[#b45309]'}`}
+            className={`display pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 -rotate-12 rounded border-4 px-4 py-1 text-4xl ${data.cancelled ? 'border-[#b42318] text-[#b42318]' : 'border-[#a8781e] bg-bone/80 text-[#a8781e]'}`}
           >
             {t(data.cancelled ? (data.declined ? copy.ticketDeclined : copy.ticketCancelled) : copy.ticketPending, locale)}
           </span>

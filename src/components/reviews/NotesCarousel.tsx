@@ -6,7 +6,7 @@ import type { ReviewCardItem } from '@/src/models/review'
 import { StarIcon } from '../ui/Icons'
 
 const tilts = [-2.5, 1.8, -1, 2.4, -1.8, 1.2]
-const pins = ['#d9481c', '#1f8fae', '#23306b', '#c2266e']
+const pins = ['#d9a441', '#23306b', '#23306b', '#d9a441']
 const INTERVAL = 4500
 const RESUME_AFTER_TOUCH = 8000
 
@@ -162,13 +162,13 @@ export default function NotesCarousel({ locale, reviews }: { locale: Locale; rev
               className='absolute -top-2 left-1/2 size-5 -translate-x-1/2 rounded-full shadow-[0_3px_4px_rgb(0_0_0/0.35)]'
               style={{ background: `radial-gradient(circle at 35% 35%, #fff8, ${pins[i % pins.length]} 55%)` }}
             />
-            <div className='flex gap-0.5 text-[#d97706]' aria-label={`${review.rating} / 5`} role='img'>
+            <div className='flex gap-0.5 text-[#a8781e]' aria-label={`${review.rating} / 5`} role='img'>
               {Array.from({ length: 5 }, (_, s) => (
                 <StarIcon key={s} filled={s < review.rating} width={18} height={18} />
               ))}
             </div>
             <blockquote className='hand mt-3 line-clamp-[9] text-2xl leading-snug break-words'>{review.quote}</blockquote>
-            <p className='mt-4 text-sm font-semibold text-[#5a4334]'>— {review.name}</p>
+            <p className='mt-4 text-sm font-semibold text-[#4a5180]'>— {review.name}</p>
           </li>
         ))}
       </ul>

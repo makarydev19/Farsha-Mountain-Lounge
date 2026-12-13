@@ -265,10 +265,10 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
 
   if (avail.status === 'offline') {
     return (
-      <div className='relative rounded-md bg-bone px-5 pt-8 pb-8 text-[#2a1c14] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-8'>
+      <div className='relative rounded-md bg-bone px-5 pt-8 pb-8 text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-8'>
         <h2 className='display text-4xl sm:text-5xl'>{t(copy.offlineTitle, locale)}</h2>
         <p className='mt-4 max-w-xl text-lg leading-relaxed'>{t(copy.offlineBody, locale)}</p>
-        <OtherWays locale={locale} whatsapp={whatsapp} className='mt-6 text-[#2a1c14] [&_.btn-accent]:bg-[#1f8fae] [&_.btn-accent]:text-white' />
+        <OtherWays locale={locale} whatsapp={whatsapp} className='mt-6 text-[#151d4a] [&_.btn-accent]:bg-[#23306b] [&_.btn-accent]:text-white' />
       </div>
     )
   }
@@ -276,7 +276,7 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
   if (done) {
     return (
       <div className='text-center' role='status'>
-        <p className='hand text-4xl text-[#c2410c]'>{t(copy.doneTitle, locale)}</p>
+        <p className='hand text-4xl text-[#23306b]'>{t(copy.doneTitle, locale)}</p>
         <p className='mx-auto mt-2 mb-6 max-w-md leading-relaxed'>{t(copy.doneBody, locale)}</p>
         <BookingTicket data={done.ticket} locale={locale} ticketUrl={done.ticketUrl} cancelUrl={done.cancelUrl} />
         {done.emailed && <p className='mx-auto mt-4 max-w-md text-sm leading-relaxed'>{fill(copy.ticketEmailed, locale, { email: done.emailed })}</p>}
@@ -301,7 +301,7 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
       onSubmit={submit}
       noValidate
       aria-busy={avail.status === 'loading'}
-      className='relative rounded-md bg-bone px-4 pt-7 pb-7 text-[#2a1c14] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-8 sm:pt-9'
+      className='relative rounded-md bg-bone px-4 pt-7 pb-7 text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-8 sm:pt-9'
     >
       <h2 className='display text-4xl sm:text-5xl'>{t(copy.formTitle, locale)}</h2>
       <p className='mt-2 text-[0.98rem] opacity-80'>{t(copy.free, locale)}</p>
@@ -321,17 +321,17 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
             {t(copy.stepDay, locale)}
           </h3>
           <div className='hidden gap-2 sm:flex'>
-            <button type='button' onClick={() => scrollDays(-1)} aria-label={t(copy.prevDays, locale)} className='flex size-10 items-center justify-center rounded-full border-2 border-[#2a1c14]/25 hover:bg-[#2a1c14]/5'>
+            <button type='button' onClick={() => scrollDays(-1)} aria-label={t(copy.prevDays, locale)} className='flex size-10 items-center justify-center rounded-full border-2 border-[#151d4a]/25 hover:bg-[#151d4a]/5'>
               <ArrowIcon width={18} height={18} className='-scale-x-100 rtl:scale-x-100' />
             </button>
-            <button type='button' onClick={() => scrollDays(1)} aria-label={t(copy.nextDays, locale)} className='flex size-10 items-center justify-center rounded-full border-2 border-[#2a1c14]/25 hover:bg-[#2a1c14]/5'>
+            <button type='button' onClick={() => scrollDays(1)} aria-label={t(copy.nextDays, locale)} className='flex size-10 items-center justify-center rounded-full border-2 border-[#151d4a]/25 hover:bg-[#151d4a]/5'>
               <ArrowIcon width={18} height={18} className='rtl:-scale-x-100' />
             </button>
           </div>
         </div>
         <div ref={dayRow} className='snap-row -mx-4 mt-3 flex gap-2.5 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-8 sm:px-8' role='radiogroup' aria-labelledby={`${uid}-date`}>
           {avail.status === 'loading'
-            ? Array.from({ length: 7 }, (_, i) => <span key={i} className='h-[6.6rem] w-[4.6rem] shrink-0 animate-pulse rounded-md bg-[#2a1c14]/10' />)
+            ? Array.from({ length: 7 }, (_, i) => <span key={i} className='h-[6.6rem] w-[4.6rem] shrink-0 animate-pulse rounded-md bg-[#151d4a]/10' />)
             : days.map(d => {
                 const selected = d.date === date
                 const status = d.reason ? t(copy.closedDay, locale) : d.open ? t(copy.openDay, locale) : t(copy.fullDay, locale)
@@ -349,14 +349,14 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
                       selected
                         ? 'plaque -rotate-2 border-transparent'
                         : d.open
-                          ? 'border-[#2a1c14]/20 bg-white/60 hover:-translate-y-0.5'
-                          : 'cursor-not-allowed border-dashed border-[#2a1c14]/20 opacity-55'
+                          ? 'border-[#151d4a]/20 bg-white/60 hover:-translate-y-0.5'
+                          : 'cursor-not-allowed border-dashed border-[#151d4a]/20 opacity-55'
                     )}
                   >
                     <span className='text-[0.72rem] font-semibold tracking-wider uppercase opacity-80'>{dayFmt(d.date, locale, { weekday: 'short' })}</span>
                     <span className={cn('display text-[2rem] leading-none', !d.open && 'line-through decoration-2')}>{dayFmt(d.date, locale, { day: 'numeric' })}</span>
                     <span className='text-[0.72rem] font-medium opacity-80'>{dayFmt(d.date, locale, { month: 'short' })}</span>
-                    <span className={cn('mt-1 text-[0.66rem] font-semibold', selected ? 'text-amber' : d.open ? 'text-[#11657d]' : 'text-[#b42318]')}>{status}</span>
+                    <span className={cn('mt-1 text-[0.66rem] font-semibold', selected ? 'text-amber' : d.open ? 'text-[#23306b]' : 'text-[#b42318]')}>{status}</span>
                   </button>
                 )
               })}
@@ -399,14 +399,14 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
                   style={{ rotate: `${[-0.8, 0.6, -0.4][i % 3]}deg` }}
                   className={cn(
                     'plank plank-navy flex min-h-[4.6rem] flex-col items-start justify-center px-4 py-3 text-start transition-transform',
-                    selected && 'plank-rust ring-4 ring-[#b48a4a]/45',
+                    selected && 'plank-gold ring-4 ring-[#b48a4a]/45',
                     s.open ? 'hover:-translate-y-0.5' : 'cursor-not-allowed opacity-45 grayscale'
                   )}
                 >
                   <span className='display text-2xl leading-tight' dir={locale === 'ar' ? 'rtl' : 'ltr'}>
                     {slotName(s, locale)}
                   </span>
-                  <span className='mt-0.5 text-sm font-medium text-cream/85'>{info}</span>
+                  <span className={cn('mt-0.5 text-sm font-medium', selected ? 'opacity-85' : 'text-cream/85')}>{info}</span>
                 </button>
               )
             })}
@@ -520,7 +520,7 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
       </fieldset>
 
       {/* Summary + submit */}
-      <div className='mt-7 border-t-2 border-dashed border-[#2a1c14]/20 pt-5'>
+      <div className='mt-7 border-t-2 border-dashed border-[#151d4a]/20 pt-5'>
         {day && slot && (
           <p className='mb-4 text-[1.05rem]'>
             <span className='eyebrow me-2 opacity-70'>{t(copy.summary, locale)}</span>
@@ -532,7 +532,7 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
           </p>
         )}
         {serverError && (
-          <p role='alert' className='mb-4 rounded-md border-2 border-[#b42318]/40 bg-[#b42318]/8 px-4 py-3 text-[0.98rem] font-medium text-[#8c1d13]'>
+          <p role='alert' className='mb-4 rounded-md border-2 border-[#b42318]/40 bg-[#b42318]/8 px-4 py-3 text-[0.98rem] font-medium text-[#151d4a]'>
             {serverError}
           </p>
         )}

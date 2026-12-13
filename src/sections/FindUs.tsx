@@ -17,7 +17,7 @@ export default function FindUs({ locale, settings }: { locale: Locale; settings:
     { href: links.instagram, label: t(findUs.signs.instagram, locale), icon: InstagramIcon, cls: 'plank plank-navy', external: true },
     { href: maps, label: t(findUs.signs.maps, locale), icon: PinIcon, cls: 'plank', external: true },
     { href: links.facebook, label: t(findUs.signs.facebook, locale), icon: FacebookIcon, cls: 'plank plank-navy', external: true },
-    { href: localePath(locale, '/reservations'), label: t(findUs.signs.beach, locale), icon: WaveIcon, cls: 'plank plank-rust', external: false }
+    { href: localePath(locale, '/reservations'), label: t(findUs.signs.beach, locale), icon: WaveIcon, cls: 'plank plank-gold', external: false }
   ]
 
   return (
