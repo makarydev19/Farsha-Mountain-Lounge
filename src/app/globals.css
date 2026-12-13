@@ -529,13 +529,25 @@ html[data-mode='day'] .venues > .venue-beach {
 
 html.motion-ok:not(.reveal-all) [data-split],
 html.motion-ok:not(.reveal-all) [data-hero-item],
-html.motion-ok:not(.reveal-all) [data-hero-line] {
+html.motion-ok:not(.reveal-all) [data-hero-line],
+html.motion-ok:not(.reveal-all) [data-hero-words],
+html.motion-ok:not(.reveal-all) [data-hero-sticker] {
   opacity: 0;
 }
 html.reveal-all [data-split],
 html.reveal-all [data-hero-item],
-html.reveal-all [data-hero-line] {
+html.reveal-all [data-hero-line],
+html.reveal-all [data-hero-words],
+html.reveal-all [data-hero-sticker] {
   opacity: 1 !important;
+}
+/* Landing tide on the beach page: a navy wave that covers the hero and washes down off it. */
+.tide {
+  display: none;
+  background: var(--color-navy);
+}
+html.motion-ok:not(.reveal-all) .tide {
+  display: block;
 }
 
 /* ── Walk down: a stair descent ────────────────────────────────────────────

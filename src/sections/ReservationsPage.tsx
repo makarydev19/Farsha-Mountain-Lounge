@@ -17,15 +17,24 @@ export default async function ReservationsPage({ locale }: { locale: Locale }) {
     <>
       <section data-hero className='relative isolate flex min-h-[64svh] items-end overflow-hidden bg-cave text-cream'>
         <div data-hero-media className='absolute inset-0 -z-10'>
-          <Image src='/assets/BEACHbg.jpg' alt={t({ en: 'Hand-painted “Beach” sign with a lantern on Farsha beach', ar: 'يافطة «Beach» مرسومة بالإيد وفانوس على بيتش فرشة' }, locale)} fill priority sizes='100vw' className='object-cover' />
+          <div data-hero-zoom className='absolute inset-0'>
+            <Image src='/assets/BEACHbg.jpg' alt={t({ en: 'Hand-painted “Beach” sign with a lantern on Farsha beach', ar: 'يافطة «Beach» مرسومة بالإيد وفانوس على بيتش فرشة' }, locale)} fill priority sizes='100vw' className='object-cover' />
+          </div>
           <div className='absolute inset-0 bg-[linear-gradient(180deg,rgb(7_11_36/0.55),rgb(7_11_36/0.2)_40%,rgb(7_11_36/0.85))]' />
+        </div>
+        {/* landing: the tide washes off the beach (only rendered visible while motion is on) */}
+        <div data-tide aria-hidden className='tide pointer-events-none absolute inset-0 z-[70]'>
+          <svg viewBox='0 0 1440 80' preserveAspectRatio='none' className='absolute inset-x-0 -top-[79px] h-20 w-full'>
+            <path d='M0 80V40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v40Z' fill='var(--color-navy)' />
+            <path d='M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0' fill='none' stroke='var(--color-bone)' strokeWidth='4' />
+          </svg>
         </div>
         <div className='wrap pt-28 pb-12'>
           <p data-hero-item className='eyebrow text-cream/85'>{t(reservations.label, locale)}</p>
-          <h1 data-hero-item className='display mt-3 max-w-3xl text-[3.2rem] sm:text-7xl lg:text-8xl'>
+          <h1 data-hero-words className='display mt-3 max-w-3xl text-[3.2rem] sm:text-7xl lg:text-8xl'>
             {t(reservations.title, locale)}
           </h1>
-          <p data-hero-line className='hand mt-4 inline-block -rotate-1 rounded bg-amber px-4 py-1 text-3xl text-[#151d4a]'>
+          <p data-hero-sticker className='hand mt-4 inline-block -rotate-1 rounded bg-amber px-4 py-1 text-3xl text-[#151d4a]'>
             {t(reservations.tagline, locale)}
           </p>
           <p data-hero-item className='mt-5 max-w-xl text-lg leading-relaxed text-cream/90'>

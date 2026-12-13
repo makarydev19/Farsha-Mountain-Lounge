@@ -40,12 +40,32 @@ export default function MotionRoot() {
 
     const ctx = gsap.context(() => {
       // ── Hero entrance (on load, all sizes) ──
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, delay: 0.1 })
+      const tide = document.querySelector<HTMLElement>('[data-tide]')
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, delay: tide ? 0.85 : 0.1 })
       tl.fromTo(
         '[data-hero-item]',
         { opacity: 0, y: 26 },
         { opacity: 1, y: 0, duration: 0.9, stagger: 0.09, clearProps: 'transform' }
       ).fromTo('[data-hero-line]', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8 }, 0.35)
+
+      // ── Beach landing: tide washes off, photo settles, title rises word by word, tagline sticks on ──
+      if (tide) {
+        const words = document.querySelector<HTMLElement>('[data-hero-words]')
+        const split = words ? SplitText.create(words, { type: 'words', mask: 'words' }) : undefined
+        if (words) gsap.set(words, { opacity: 1 })
+        gsap
+          .timeline({ defaults: { ease: 'power3.out' } })
+          .to(tide, { yPercent: 115, duration: 1.15, ease: 'power2.inOut' })
+          .set(tide, { display: 'none' })
+          .fromTo('[data-hero-zoom]', { scale: 1.18 }, { scale: 1, duration: 2.2, ease: 'power2.out' }, 0)
+          .from(split?.words ?? [], { yPercent: 115, duration: 0.9, ease: 'power4.out', stagger: 0.08 }, 0.55)
+          .fromTo(
+            '[data-hero-sticker]',
+            { opacity: 0, scale: 1.6, rotation: -14 },
+            { opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(2.2)', clearProps: 'transform' },
+            '-=0.3'
+          )
+      }
 
       // ── Generic reveals (once, never scrubbed) ──
       ScrollTrigger.batch('[data-reveal="up"]', {
