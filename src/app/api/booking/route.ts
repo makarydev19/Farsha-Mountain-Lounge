@@ -76,12 +76,16 @@ export async function POST(req: NextRequest) {
     // English on purpose: the review page is for staff.
     const reviewPath = secret ? bookingLinkPath('en', 'review', uuid, reviewToken(uuid, secret)) : undefined
 
+    // While testing: BOOKING_AUTO_DECLINE (Vercel) holds a message; every request is declined at once with it.
+    const autoDecline = process.env.BOOKING_AUTO_DECLINE?.trim().slice(0, 600)
+
     // `booking.` prefix = sub-path ID: never readable from a public dataset without a token.
     const doc = await sanityWriteClient.create({
       _id: `booking.${uuid}`,
       _type: 'booking',
       ref,
-      status: 'pending',
+      status: autoDecline ? 'cancelled' : 'pending',
+      ...(autoDecline ? { declinedAt: createdAt, declineMessage: autoDecline } : {}),
       date: input.date,
       slotKey: slot.key,
       slotLabel: slot.labelEn,
@@ -98,6 +102,26 @@ export async function POST(req: NextRequest) {
       ipHash,
       createdAt
     })
+
+    if (autoDecline) {
+      // Declined: the guest gets the decline email with the message, nobody else is notified.
+      const sent = await notifyNewBooking({
+        kind: 'declined',
+        ref,
+        date: input.date,
+        slotLabel: slot.labelEn,
+        persons: input.persons,
+        name: input.name,
+        phone: input.phone,
+        email: input.email,
+        note: input.note,
+        adminMessage: autoDecline,
+        locale,
+        createdAt
+      })
+      console.info(`[booking] ${ref} auto-declined, notifications:`, JSON.stringify(sent))
+      return json({ ok: true, declined: autoDecline, booking: { ref } }, 201)
+    }
 
     // Two guests may have taken the last spots at the same moment: the later one loses.
     const ordered = await slotBookingsInOrder(input.date, slot.key)

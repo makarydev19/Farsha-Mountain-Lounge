@@ -13,7 +13,7 @@ import { ArrowIcon, InstagramIcon, PhoneIcon, UsersIcon } from '../ui/Icons'
 
 type Field = 'name' | 'phone' | 'email' | 'instagram' | 'note' | 'date' | 'slotKey' | 'persons'
 type Avail = { status: 'loading' } | { status: 'offline' } | { status: 'ready'; data: AvailabilityPayload }
-type Done = { ticket: TicketData; ticketUrl?: string; cancelUrl?: string; emailed?: string }
+type Done = { ticket: TicketData; ticketUrl?: string; cancelUrl?: string; emailed?: string; declined?: string }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const fill = (s: L, locale: Locale, vars: Record<string, string | number>) =>
@@ -213,6 +213,10 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
         })
       })
       const body = await res.json().catch(() => ({}))
+      if (res.ok && body.ok && body.declined) {
+        setDone({ ticket: {} as TicketData, declined: String(body.declined) })
+        return
+      }
       if (res.ok && body.ok) {
         const link = (kind: 'ticket' | 'cancel') => (body.cancel ? bookingLinkPath(locale, kind, body.cancel.id, body.cancel.token) : undefined)
         setDone({
@@ -268,6 +272,15 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
       <div className='relative rounded-md bg-bone px-5 pt-8 pb-8 text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-8'>
         <h2 className='display text-4xl sm:text-5xl'>{t(copy.offlineTitle, locale)}</h2>
         <p className='mt-4 max-w-xl text-lg leading-relaxed'>{t(copy.offlineBody, locale)}</p>
+        <OtherWays locale={locale} whatsapp={whatsapp} className='mt-6 text-[#151d4a] [&_.btn-accent]:bg-[#23306b] [&_.btn-accent]:text-white' />
+      </div>
+    )
+  }
+
+  if (done?.declined) {
+    return (
+      <div className='relative rounded-md bg-bone px-5 pt-8 pb-8 text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-8' role='status'>
+        <p className='mt-2 max-w-xl text-lg leading-relaxed whitespace-pre-wrap' dir='auto'>{done.declined}</p>
         <OtherWays locale={locale} whatsapp={whatsapp} className='mt-6 text-[#151d4a] [&_.btn-accent]:bg-[#23306b] [&_.btn-accent]:text-white' />
       </div>
     )
