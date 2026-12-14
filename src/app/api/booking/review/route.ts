@@ -15,7 +15,7 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
  * Declined = status "cancelled" + declinedAt, which frees the spots like any cancel.
  */
 export async function POST(req: NextRequest) {
-  const body = (await req.json().catch(() => null)) as { id?: unknown; token?: unknown; action?: unknown } | null
+  const body = (await req.json().catch(() => null)) as { id?: unknown; token?: unknown; action?: unknown; message?: unknown } | null
   if (!sanityWriteClient) return json({ error: 'not_configured' }, 503)
   const action = body?.action
   if (action !== 'confirm' && action !== 'decline') return json({ error: 'invalid' }, 400)
@@ -28,11 +28,13 @@ export async function POST(req: NextRequest) {
     if (booking.status !== 'pending') return json({ error: 'already', status: booking.declinedAt ? 'declined' : booking.status }, 409)
 
     const now = new Date().toISOString()
+    // Optional note from the admin to the guest, only on decline.
+    const message = action === 'decline' && typeof body?.message === 'string' ? body.message.trim().slice(0, 600) : ''
     try {
       await sanityWriteClient
         .patch(booking._id)
         .ifRevisionId(booking._rev)
-        .set(action === 'confirm' ? { status: 'confirmed', confirmedAt: now } : { status: 'cancelled', declinedAt: now })
+        .set(action === 'confirm' ? { status: 'confirmed', confirmedAt: now } : { status: 'cancelled', declinedAt: now, ...(message ? { declineMessage: message } : {}) })
         .commit()
     } catch (error) {
       // Revision mismatch: someone (or a second tap) changed it first. Anything else goes to the 500 below.
@@ -53,6 +55,7 @@ export async function POST(req: NextRequest) {
       phone: booking.phone,
       email: booking.email ?? null,
       note: booking.note ?? null,
+      adminMessage: message || null,
       locale,
       createdAt: booking.createdAt ?? now,
       ticketPath: bookingLinkPath(locale, 'ticket', id, cancelToken(id, secret)),

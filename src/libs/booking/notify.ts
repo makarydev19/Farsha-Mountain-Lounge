@@ -27,6 +27,8 @@ export type BookingNotice = {
   email: string | null
   instagram?: string | null
   note: string | null
+  /** Admin's own words to the guest (written when declining). */
+  adminMessage?: string | null
   locale: 'en' | 'ar'
   createdAt: string
   /** e.g. "34 / 40" persons booked in this slot after this booking */
@@ -228,13 +230,14 @@ async function sendGuestEmail(b: BookingNotice) {
   const rows: [string, string][] = [[T.ref, b.ref], [T.day, day], [T.time, b.slotLabel], [T.persons, String(b.persons)]]
   const html = `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#151d4a;max-width:520px">
     <p>${escapeHtml(T.hi)}</p><p><strong>${escapeHtml(message)}</strong></p>
+    ${b.adminMessage ? `<p style="white-space:pre-wrap;border-inline-start:3px solid #d9a441;padding:4px 12px" dir="auto">${escapeHtml(b.adminMessage)}</p>` : ''}
     <table style="border-collapse:collapse;margin:12px 0">${rows
       .map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#6b7095">${escapeHtml(k)}</td><td style="padding:4px 0;font-weight:600" dir="auto">${escapeHtml(v)}</td></tr>`)
       .join('')}</table>
     ${b.kind === 'confirmed' ? `<p style="color:#6b7095">${escapeHtml(T.gate)}</p>` : ''}
     ${links.map(([label, path]) => `<p style="margin:14px 0"><a href="${origin()}${path}" style="color:#23306b;font-weight:600">${escapeHtml(label)}</a></p>`).join('')}
     <p style="margin-top:24px">Farsha Mountain Lounge · Sharm El-Sheikh</p></div>`
-  const text = [T.hi, message, ...rows.map(([k, v]) => `${k}: ${v}`), ...links.map(([label, path]) => `${label}: ${origin()}${path}`)].join('\n')
+  const text = [T.hi, message, ...(b.adminMessage ? ['', b.adminMessage, ''] : []), ...rows.map(([k, v]) => `${k}: ${v}`), ...links.map(([label, path]) => `${label}: ${origin()}${path}`)].join('\n')
 
   const transport = nodemailer.createTransport({ service: 'gmail', auth: { user, pass }, connectionTimeout: TIMEOUT_MS, greetingTimeout: TIMEOUT_MS, socketTimeout: TIMEOUT_MS })
   await transport.sendMail({ from: { name: 'Farsha Beach', address: user }, to: b.email, subject, text, html })

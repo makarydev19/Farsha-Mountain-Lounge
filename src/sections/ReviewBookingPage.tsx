@@ -74,6 +74,9 @@ export default async function ReviewBookingPage({ id, token }: { id?: string; to
                   Already {status}.{status === 'confirmed' ? ' The guest has their ticket.' : ''}
                 </p>
               )}
+              {status === 'declined' && booking.declineMessage && (
+                <p className='mt-3 border-s-4 border-[#d9a441] ps-3 whitespace-pre-wrap opacity-85' dir='auto'>{booking.declineMessage}</p>
+              )}
             </>
           )}
         </div>
