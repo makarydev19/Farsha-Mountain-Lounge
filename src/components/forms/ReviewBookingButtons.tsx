@@ -2,6 +2,45 @@
 
 import { useState } from 'react'
 
+/** Requests page: decline every pending request at once, with one optional message to all of them. */
+export function DeclineAllButton({ count }: { count: number }) {
+  const [message, setMessage] = useState('')
+  const [state, setState] = useState<{ busy?: boolean; done?: string; error?: string }>({})
+
+  async function send() {
+    if (!window.confirm(`Decline all ${count} requests? Every guest gets the decline email and the spots are freed.`)) return
+    setState({ busy: true })
+    try {
+      const res = await fetch('/api/booking/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'decline_all', message }) })
+      const body = await res.json().catch(() => ({}))
+      if (res.ok && body.ok) setState({ done: `Declined ${body.declined}. Emails sent: ${body.emailed}.` })
+      else if (body.error === 'forbidden') setState({ error: 'Only the admin account can do this. Reload the page and sign in.' })
+      else setState({ error: 'Something went wrong. Reload to see what is left, then try again.' })
+    } catch {
+      setState({ error: 'No connection. Reload to see what is left, then try again.' })
+    }
+  }
+
+  if (state.done) return <p className='mt-6 text-center text-lg font-semibold' role='status'>{state.done}</p>
+  return (
+    <div className='mt-6'>
+      {state.error && <p className='mb-4 text-center text-sm font-medium text-[#b42318]' role='alert'>{state.error}</p>}
+      <label htmlFor='decline-all-message' className='mb-1.5 block font-semibold'>Message to every guest (optional)</label>
+      <textarea
+        id='decline-all-message'
+        rows={4}
+        maxLength={600}
+        value={message}
+        onChange={e => setMessage(e.target.value)}
+        className='field min-h-28 resize-y'
+      />
+      <button type='button' onClick={send} disabled={state.busy} className='btn mt-4 w-full bg-[#b42318] text-cream disabled:opacity-60'>
+        {state.busy ? 'Declining… keep this page open' : `Decline all ${count}`}
+      </button>
+    </div>
+  )
+}
+
 /** Confirm / Decline on the staff review page. A POST, so email link previews can't trigger it. */
 export default function ReviewBookingButtons({ id, token }: { id: string; token: string }) {
   const [state, setState] = useState<{ busy?: 'confirm' | 'decline'; done?: string; error?: string }>({})

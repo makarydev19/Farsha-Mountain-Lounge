@@ -1,6 +1,6 @@
-import { bookingAdmin, getBookingForReview } from '@/src/libs/booking/server'
+import { bookingAdmin, getBookingForReview, getPendingBookings } from '@/src/libs/booking/server'
 import { whatsappLink } from '@/src/libs/booking/logic'
-import ReviewBookingButtons from '../components/forms/ReviewBookingButtons'
+import ReviewBookingButtons, { DeclineAllButton } from '../components/forms/ReviewBookingButtons'
 
 const day = (date: string) =>
   new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
@@ -10,7 +10,7 @@ const cairo = (iso?: string) => (iso ? new Intl.DateTimeFormat('en-GB', { timeZo
 export default async function ReviewBookingPage({ id, token }: { id?: string; token?: string }) {
   const { email, admin } = await bookingAdmin()
   if (!admin) {
-    const back = `/reservations/review?${new URLSearchParams({ b: id ?? '', t: token ?? '' })}`
+    const back = id ? `/reservations/review?${new URLSearchParams({ b: id, t: token ?? '' })}` : '/reservations/review'
     return (
       <section className='section grain bg-paper pt-36'>
         <div className='wrap max-w-xl'>
@@ -30,6 +30,7 @@ export default async function ReviewBookingPage({ id, token }: { id?: string; to
       </section>
     )
   }
+  if (!id) return <RequestsPage />
   const booking = await getBookingForReview(id, token).catch(() => null)
   const status = booking ? (booking.declinedAt ? 'declined' : booking.status) : null
   const row = 'flex items-baseline justify-between gap-4 border-b border-dashed border-[#151d4a]/20 py-2.5 last:border-0'
@@ -62,7 +63,7 @@ export default async function ReviewBookingPage({ id, token }: { id?: string; to
               </div>
               {booking.instagram ? (
                 <a href={booking.instagram} target='_blank' rel='noreferrer' className='btn mt-6 flex w-full justify-center bg-navy text-cream'>
-                  Check Instagram: @{booking.instagram.split('/').filter(Boolean).pop()}
+                  Check Instagram
                 </a>
               ) : (
                 <p className='mt-6 text-center opacity-75'>No Instagram on this booking.</p>
@@ -77,6 +78,42 @@ export default async function ReviewBookingPage({ id, token }: { id?: string; to
               {status === 'declined' && booking.declineMessage && (
                 <p className='mt-3 border-s-4 border-[#d9a441] ps-3 whitespace-pre-wrap opacity-85' dir='auto'>{booking.declineMessage}</p>
               )}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** /reservations/review with no link: every request still waiting, each opening its review page, and "Decline all". Admin only. */
+async function RequestsPage() {
+  const pending = await getPendingBookings().catch(() => [])
+  return (
+    <section className='section grain bg-paper pt-36'>
+      <div className='wrap max-w-xl'>
+        <div className='rounded-md bg-bone px-5 pt-9 pb-8 text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-10'>
+          <h1 className='display text-center text-4xl sm:text-5xl'>Requests</h1>
+          <p className='mt-3 text-center opacity-75'>{pending.length ? `${pending.length} waiting for you` : 'Nothing waiting. All caught up.'}</p>
+          {pending.length > 0 && (
+            <>
+              <ul className='mt-5'>
+                {pending.map(b => (
+                  <li key={b.id} className='flex items-baseline justify-between gap-4 border-b border-dashed border-[#151d4a]/20 py-2.5 last:border-0'>
+                    {b.reviewUrl ? (
+                      <a href={new URL(b.reviewUrl).pathname + new URL(b.reviewUrl).search} className='font-semibold underline decoration-2 underline-offset-4'>
+                        <bdi>{b.name}</bdi>
+                      </a>
+                    ) : (
+                      <bdi className='font-semibold'>{b.name}</bdi>
+                    )}
+                    <span className='text-end text-sm'>
+                      {b.date} · {b.persons} pers. · {b.ref}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <DeclineAllButton count={pending.length} />
             </>
           )}
         </div>

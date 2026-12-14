@@ -132,6 +132,25 @@ export const getBookingForCancel = (id: unknown, token: unknown) => (validCancel
 /** The booking behind the admin's review link (Confirm / Decline), or null when the link is wrong. */
 export const getBookingForReview = (id: unknown, token: unknown) => (validReviewToken(id, token, bookingSecret()) ? bookingById(id) : Promise.resolve(null))
 
+/** Every request still waiting for confirm / decline, oldest first (admin's Requests page and "Decline all"). */
+export async function getPendingBookings(): Promise<(CancelView & { id: string; reviewUrl?: string })[]> {
+  if (!sanityWriteClient) return []
+  const ids = await sanityWriteClient.fetch<string[]>(
+    `*[_type == "booking" && _id in path("booking.*") && status == "pending"] | order(createdAt asc)._id`,
+    {},
+    NO_STORE
+  )
+  const views = await Promise.all(
+    ids.map(async full => {
+      const id = full.slice('booking.'.length)
+      const view = await bookingById(id)
+      const reviewUrl = await sanityWriteClient!.fetch<string | null>(`*[_id == $id][0].reviewUrl`, { id: full }, NO_STORE)
+      return view ? { ...view, id, reviewUrl: reviewUrl ?? undefined } : null
+    })
+  )
+  return views.filter(v => v !== null)
+}
+
 async function bookingById(id: string): Promise<CancelView | null> {
   if (!sanityWriteClient) return null
   const doc = await sanityWriteClient.fetch<Omit<CancelView, 'tooLate'> | null>(
