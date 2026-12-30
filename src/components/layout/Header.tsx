@@ -13,7 +13,8 @@ import { InstagramIcon, MenuIcon, CloseIcon } from '../ui/Icons'
 export default function Header({ locale, booking = false }: { locale: Locale; booking?: boolean }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const home = localePath(locale)
+  // Booking site: "/" is the sign-in choice, so the logo goes to the booking form.
+  const home = booking ? '/reservations' : localePath(locale)
   const other = locale === 'ar' ? '/' : '/ar'
 
   useEffect(() => {

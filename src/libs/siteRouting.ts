@@ -1,6 +1,6 @@
 /**
  * Which page a request gets, by host. No imports, so the Node tests can load it.
- *  - Booking host (farsha-booking.vercel.app): only the reservation pages; "/" shows the booking form.
+ *  - Booking host (farsha-booking.vercel.app): only the reservation pages; "/" asks: sign in, or continue as a guest.
  *  - Main host: switched off. Every link goes to the same path on the booking host, until MAIN_SITE_OPEN=true (phase 2).
  *  - Previews and localhost: "coming soon" at "/", so the main pages can still be tested.
  *  - Arabic is switched off: /ar/* goes to the English page (the Arabic pages stay in the code).
@@ -29,13 +29,13 @@ export function siteRoute(o: {
   }
 
   if (host === bookingHost) {
-    if (path === '/') return { type: 'rewrite', path: '/reservations' }
+    if (path === '/') return { type: 'rewrite', path: '/login' }
     if (reservations || /^\/(studio|login)(\/|$)/.test(path)) return { type: 'next' }
     return { type: 'redirect', url: `${o.bookingOrigin}/` }
   }
 
   // The main site is off: its every link lands on the booking site. Previews and localhost keep it testable.
-  if (host === mainHost && !o.mainOpen) return { type: 'redirect', url: `${o.bookingOrigin}${path === '/reservations' ? '/' : path}${search}` }
+  if (host === mainHost && !o.mainOpen) return { type: 'redirect', url: `${o.bookingOrigin}${path}${search}` }
   if (o.mainOpen || reservations) return { type: 'next' }
   if (path === '/') return { type: 'rewrite', path: '/coming-soon' }
   if (/^\/(studio|login|users)(\/|$)/.test(path)) return { type: 'next' }
