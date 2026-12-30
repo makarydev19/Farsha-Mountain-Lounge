@@ -1,5 +1,6 @@
 'use client'
 
+import { SignOutButton } from '@/src/components/auth/AuthButtons'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { L, Locale } from '@/src/content/site'
@@ -101,7 +102,9 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
   const slot = day?.slots.find(s => s.key === slotKey)
   const maxPersons = data?.maxPersons ?? 10
   const persons = Number(values.persons ?? 2)
-  const name = values.name ?? session?.user?.name ?? ''
+  // Email-code sign-ins have no real name: use the part of the email before "@" (makary194@gmail.com → makary194).
+  const sessionName = (session?.user?.name || session?.user?.email || '').split('@')[0]
+  const name = values.name ?? sessionName
   const email = values.email ?? session?.user?.email ?? ''
   const phone = values.phone ?? ''
   const instagram = values.instagram ?? ''
@@ -431,8 +434,11 @@ export default function BookingForm({ locale, whatsapp }: { locale: Locale; what
       {/* 3. Who */}
       <fieldset className='mt-7 min-w-0'>
         <legend className='display text-2xl'>{t(copy.stepWho, locale)}</legend>
-        {session?.user?.name && (
-          <p className='mt-2 text-sm opacity-80'>{fill(copy.signedIn, locale, { name: session.user.name })}</p>
+        {session && (
+          <p className='mt-2 text-sm opacity-80'>
+            {fill(copy.signedIn, locale, { name: sessionName })}{' '}
+            <SignOutButton locale={locale} className='font-semibold underline underline-offset-4' />
+          </p>
         )}
         <div className='mt-3 grid gap-5 sm:grid-cols-2'>
           <div className='sm:col-span-2'>

@@ -28,7 +28,7 @@ export const authOptions: NextAuthOptions = {
             authorize: async c => {
               const email = c?.email?.trim().toLowerCase()
               if (!email || !c?.code || !(await checkLoginCode(email, c.code.trim()))) return null
-              return { id: email, email, name: email }
+              return { id: email, email, name: email.split('@')[0] }
             }
           })
         ]

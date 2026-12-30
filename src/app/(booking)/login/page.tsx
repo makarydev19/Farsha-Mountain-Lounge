@@ -21,7 +21,11 @@ export default async function Page({
   const state = await resolveLogin('en', searchParams)
   const userName = await loginUser()
   // Signed-in admins skip this page: the dashboard (or the review link they came for).
-  if (userName !== null && (await bookingAdmin()).admin) redirect(state.callbackPath === '/' ? '/reservations/review' : state.callbackPath)
+  // Signed-in guests go straight to booking (sign out is on the booking form).
+  if (userName !== null) {
+    if ((await bookingAdmin()).admin) redirect(state.callbackPath === '/' ? '/reservations/review' : state.callbackPath)
+    redirect(state.guestHref === '/' ? '/reservations' : state.guestHref)
+  }
   return (
     <LoginPage
       locale='en'
