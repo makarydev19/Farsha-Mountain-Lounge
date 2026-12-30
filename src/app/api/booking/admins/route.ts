@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const next = body?.action === 'remove' ? added.filter(e => e !== email) : body?.action === 'add' ? [...new Set([...added, email])] : null
   if (!next) return json({ ok: false, error: 'bad_action' }, 400)
 
-  await sanityWriteClient.createIfNotExists({ _id: 'bookingAdmins', _type: 'bookingAdmins', emails: [] })
-  await sanityWriteClient.patch('bookingAdmins').set({ emails: next }).commit()
+  await sanityWriteClient.createIfNotExists({ _id: 'admins.booking', _type: 'bookingAdmins', emails: [] })
+  await sanityWriteClient.patch('admins.booking').set({ emails: next }).commit()
   return json({ ok: true, added: next })
 }

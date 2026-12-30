@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import ReviewBookingPage from '@/src/sections/ReviewBookingPage'
-import { baseMetadata } from '@/src/libs/metadata'
+import { baseMetadata, bookingUrl } from '@/src/libs/metadata'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  ...baseMetadata('en', '/reservations/review'),
+  ...baseMetadata('en', '/reservations/review', bookingUrl),
   title: 'Review booking request',
   robots: { index: false, follow: false }
 }

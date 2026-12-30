@@ -49,11 +49,9 @@ export async function checkLoginCode(raw: string, code: string): Promise<boolean
   if (!emailCodeEnabled() || !/^\d{6}$/.test(code)) return false
   const doc = await sanityWriteClient!.fetch<CodeDoc | null>(`*[_id == $id][0]`, { id: docId(email) }, { cache: 'no-store' })
   if (!doc || Date.parse(doc.expiresAt) < Date.now() || doc.tries >= MAX_TRIES) return false
-  const ok = timingSafeEqual(Buffer.from(doc.hash), Buffer.from(codeHash(email, code)))
-  // ifRevisionId: two guesses at once can't both use the same try.
-  const tx = sanityWriteClient!.transaction()
-  if (ok) tx.delete(doc._id)
-  else tx.patch(doc._id, p => p.ifRevisionId(doc._rev).inc({ tries: 1 }))
-  const committed = await tx.commit().then(() => true, () => false)
-  return ok && committed
+  // Spend the try first, tied to this revision: parallel guesses can't share one try.
+  const spent = await sanityWriteClient!.patch(doc._id).ifRevisionId(doc._rev).inc({ tries: 1 }).commit().then(() => true, () => false)
+  if (!spent || !timingSafeEqual(Buffer.from(doc.hash), Buffer.from(codeHash(email, code)))) return false
+  await sanityWriteClient!.delete(doc._id).catch(() => {})
+  return true
 }
