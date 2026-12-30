@@ -17,7 +17,7 @@ export default async function ReviewBookingPage({ id, token }: { id?: string; to
           <div className='rounded-md bg-bone px-5 pt-9 pb-8 text-center text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-10'>
             <h1 className='display text-4xl sm:text-5xl'>Admins only</h1>
             <p className='mt-4 text-lg'>
-              {email ? `${email} isn’t an admin. Sign out and sign in with an admin email.` : 'Sign in with an admin email to review requests.'}
+              {email ? `${email} isn’t an admin. Sign out and sign in with an admin account.` : 'Sign in with an admin account to review requests.'}
             </p>
             <a
               href={email ? `/api/auth/signout?callbackUrl=${encodeURIComponent(back)}` : `/login?callbackUrl=${encodeURIComponent(back)}`}

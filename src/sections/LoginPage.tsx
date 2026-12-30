@@ -7,6 +7,7 @@ import SectionLabel from '../components/ui/SectionLabel'
 import { ArrowIcon, ClockIcon, StarIcon } from '../components/ui/Icons'
 import {
   EmailCodeForm,
+  GoogleSignInButton,
   SignedInHint,
   SignOutButton
 } from '../components/auth/AuthButtons'
@@ -40,6 +41,7 @@ const perkIcons = [ClockIcon, StarIcon, EyeIcon]
 export default function LoginPage({
   locale,
   codeEnabled,
+  googleEnabled,
   callbackPath,
   guestHref,
   error,
@@ -47,6 +49,7 @@ export default function LoginPage({
 }: {
   locale: Locale
   codeEnabled: boolean
+  googleEnabled: boolean
   callbackPath: string
   guestHref: string
   error: LoginError | null
@@ -165,6 +168,12 @@ export default function LoginPage({
               ) : (
                 <>
                   <div className='mt-6'>
+                    {googleEnabled && (
+                      <>
+                        <GoogleSignInButton locale={locale} callbackPath={callbackPath} enabled />
+                        <p className='my-4 text-center text-[0.92rem] opacity-80'>{t(login.code.orCode, locale)}</p>
+                      </>
+                    )}
                     <EmailCodeForm locale={locale} callbackPath={callbackPath} enabled={codeEnabled} />
                   </div>
 

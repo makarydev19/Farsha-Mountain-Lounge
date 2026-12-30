@@ -462,8 +462,8 @@ export const login = {
   title: { en: 'Pull up a cushion.', ar: 'اتفضل، المكان مكانك.' },
   optional: { en: 'Signing in is optional. Come as you are.', ar: 'الدخول مش إجباري. تعالى زي ما انت.' },
   intro: {
-    en: 'Guests book sun beds without an account. Sign in with your email only if you want us to remember you.',
-    ar: 'تقدر تحجز شيزلونج من غير حساب. ادخل بإيميلك بس لو عايزنا نفتكرك.'
+    en: 'Guests book sun beds without an account. Sign in with Google or your email only if you want us to remember you.',
+    ar: 'تقدر تحجز شيزلونج من غير حساب. ادخل بجوجل أو بإيميلك بس لو عايزنا نفتكرك.'
   },
   cardTitle: { en: 'Sign in, or walk right in', ar: 'ادخل بحسابك، أو اتفضل على طول' },
   or: { en: 'or', ar: 'أو' },
@@ -475,6 +475,7 @@ export const login = {
   },
   redirecting: { en: 'Taking you to Google…', ar: 'رايحين على جوجل…' },
   code: {
+    orCode: { en: 'or get a code by email', ar: 'أو خد كود على إيميلك' },
     emailLabel: { en: 'Your email', ar: 'إيميلك' },
     send: { en: 'Send me a code', ar: 'ابعتلي كود' },
     codeLabel: { en: 'The 6-digit code', ar: 'الكود (٦ أرقام)' },
