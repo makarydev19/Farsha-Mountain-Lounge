@@ -152,7 +152,7 @@ export default function LoginPage({
                 <div className='mt-5 space-y-4 text-center'>
                   <SignedInHint />
                   <p className='hand text-3xl'>{userName}</p>
-                  <a href={callbackPath} className='btn btn-accent w-full'>
+                  <a href={guestHref} className='btn btn-accent w-full'>
                     {t(login.carryOn, locale)}{' '}
                     <ArrowIcon
                       width={20}

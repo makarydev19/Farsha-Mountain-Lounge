@@ -6,7 +6,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/src/libs/auth'
 import { sanityWriteClient } from '@/src/libs/sanity'
-import { validCancelToken, validReviewToken } from './token'
+import { UUID_RE, validCancelToken, validReviewToken } from './token'
 import { buildDayXlsx, type ExportBooking } from '@/studio/exportXlsx'
 import {
   type AvailabilityPayload,
@@ -160,6 +160,43 @@ export async function getPendingBookings(): Promise<(CancelView & { id: string; 
     })
   )
   return views.filter(v => v !== null)
+}
+
+/** Admin only (callers check bookingAdmin): the booking by id, no review link needed. */
+export const getBookingById = (id: unknown) => (typeof id === 'string' && UUID_RE.test(id) ? bookingById(id) : Promise.resolve(null))
+
+export type AdminDay = {
+  date: string
+  closed: boolean
+  bookings: { id: string; ref: string; status: string; name: string; persons: number; slotLabel: string; phone: string; instagram?: string; note?: string }[]
+}
+
+/** Admin dashboard: today and later, every day with live bookings or closed, bookings by time then request time. */
+export async function getAdminDays(): Promise<AdminDay[]> {
+  if (!sanityWriteClient) return []
+  const today = cairoNow().date
+  const r = await sanityWriteClient.fetch<{ bookings: (AdminDay['bookings'][number] & { _id: string; date: string })[]; closed: string[] }>(
+    `{
+      "bookings": *[${BOOKING_FILTER} && date >= $today] | order(date asc, slotStart asc, createdAt asc){ _id, ref, status, date, name, persons, slotLabel, phone, instagram, note },
+      "closed": *[_type == "bookingDay" && !(_id in path("drafts.**")) && closed == true && date >= $today].date
+    }`,
+    { today },
+    NO_STORE
+  )
+  const days = new Map<string, AdminDay>()
+  const day = (date: string) => days.get(date) ?? days.set(date, { date, closed: false, bookings: [] }).get(date)!
+  for (const date of r.closed ?? []) day(date).closed = true
+  for (const { _id, date, ...b } of r.bookings ?? []) day(date).bookings.push({ ...b, id: _id.slice('booking.'.length) })
+  return [...days.values()].sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** Close or re-open one date for online booking, like Studio's "Close this day". */
+export async function setDayClosed(date: string, closed: boolean) {
+  const ids = await sanityWriteClient!.fetch<string[]>(`*[_type == "bookingDay" && date == $date && !(_id in path("drafts.**"))]._id`, { date }, NO_STORE)
+  if (!ids.length) return sanityWriteClient!.createIfNotExists({ _id: `bookingDay-${date}`, _type: 'bookingDay', date, closed })
+  const tx = sanityWriteClient!.transaction()
+  ids.forEach(id => tx.patch(id, p => p.set({ closed })))
+  return tx.commit()
 }
 
 async function bookingById(id: string): Promise<CancelView | null> {

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import LoginPage from '@/src/sections/LoginPage'
 import { emailCodeEnabled } from '@/src/libs/emailCode'
+import { redirect } from 'next/navigation'
 import { googleSignInEnabled } from '@/src/libs/auth'
+import { bookingAdmin } from '@/src/libs/booking/server'
 import {
   type LoginSearchParams,
   loginMetadata,
@@ -18,6 +20,8 @@ export default async function Page({
 }) {
   const state = await resolveLogin('en', searchParams)
   const userName = await loginUser()
+  // Signed-in admins skip this page: the dashboard (or the review link they came for).
+  if (userName !== null && (await bookingAdmin()).admin) redirect(state.callbackPath === '/' ? '/reservations/review' : state.callbackPath)
   return (
     <LoginPage
       locale='en'

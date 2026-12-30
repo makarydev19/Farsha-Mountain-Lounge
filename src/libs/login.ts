@@ -141,7 +141,8 @@ export async function resolveLogin(
   const fallback = localePath(locale, '/reservations')
   const error = loginErrorKey(errorCode)
   return {
-    callbackPath: callback ?? fallback,
+    // After sign-in, "/" (this page) sends admins to their dashboard and guests on to booking.
+    callbackPath: callback ?? localePath(locale, '/'),
     // Protected pages (/users/…) would only bounce a guest straight back here.
     guestHref:
       callback && error !== 'required' && !callback.startsWith('/users')
