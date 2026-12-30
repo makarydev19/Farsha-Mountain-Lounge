@@ -101,3 +101,63 @@ export default function ReviewBookingButtons({ id, token }: { id: string; token:
     </div>
   )
 }
+
+/** Requests page: the admin list. Any admin adds an email; added ones can be removed, owners (set in Vercel) can't. */
+export function AdminList({ owners, added: initial }: { owners: string[]; added: string[] }) {
+  const [added, setAdded] = useState(initial)
+  const [email, setEmail] = useState('')
+  const [state, setState] = useState<{ busy?: boolean; error?: string }>({})
+
+  async function send(action: 'add' | 'remove', target: string) {
+    if (action === 'remove' && !window.confirm(`Remove ${target} as admin?`)) return
+    setState({ busy: true })
+    try {
+      const res = await fetch('/api/booking/admins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, email: target }) })
+      const body = await res.json().catch(() => ({}))
+      if (res.ok && body.ok) {
+        setAdded(body.added)
+        setEmail('')
+        setState({})
+      } else
+        setState({ error: body.error === 'bad_email' ? 'That email doesn’t look right.' : body.error === 'forbidden' ? 'Only admins can do this. Reload and sign in.' : 'Something went wrong. Try again.' })
+    } catch {
+      setState({ error: 'No connection. Try again.' })
+    }
+  }
+
+  return (
+    <div className='mt-10 border-t border-dashed border-[#151d4a]/30 pt-7'>
+      <h2 className='display text-center text-3xl'>Admins</h2>
+      <ul className='mt-4'>
+        {owners.map(e => (
+          <li key={e} className='flex items-baseline justify-between gap-4 border-b border-dashed border-[#151d4a]/20 py-2.5'>
+            <span className='font-semibold break-all'>{e}</span>
+            <span className='text-sm opacity-70'>Owner</span>
+          </li>
+        ))}
+        {added.map(e => (
+          <li key={e} className='flex items-baseline justify-between gap-4 border-b border-dashed border-[#151d4a]/20 py-2.5'>
+            <span className='font-semibold break-all'>{e}</span>
+            <button type='button' onClick={() => send('remove', e)} disabled={state.busy} className='text-sm font-semibold text-[#b42318] underline underline-offset-4'>
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form
+        className='mt-5'
+        onSubmit={e => {
+          e.preventDefault()
+          send('add', email)
+        }}
+      >
+        <label htmlFor='new-admin' className='mb-1.5 block font-semibold'>Add an admin</label>
+        <input id='new-admin' type='email' required autoComplete='off' value={email} onChange={e => setEmail(e.target.value)} placeholder='name@gmail.com' className='field' />
+        {state.error && <p className='mt-2 text-sm font-medium text-[#b42318]' role='alert'>{state.error}</p>}
+        <button type='submit' disabled={state.busy} className='btn mt-4 w-full bg-navy text-cream disabled:opacity-60'>
+          {state.busy ? 'Saving…' : 'Add admin'}
+        </button>
+      </form>
+    </div>
+  )
+}

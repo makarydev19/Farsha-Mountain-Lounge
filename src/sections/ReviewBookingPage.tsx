@@ -1,6 +1,6 @@
-import { bookingAdmin, getBookingForReview, getPendingBookings } from '@/src/libs/booking/server'
+import { adminList, bookingAdmin, getBookingForReview, getPendingBookings } from '@/src/libs/booking/server'
 import { whatsappLink } from '@/src/libs/booking/logic'
-import ReviewBookingButtons, { DeclineAllButton } from '../components/forms/ReviewBookingButtons'
+import ReviewBookingButtons, { AdminList, DeclineAllButton } from '../components/forms/ReviewBookingButtons'
 
 const day = (date: string) =>
   new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
@@ -17,13 +17,13 @@ export default async function ReviewBookingPage({ id, token }: { id?: string; to
           <div className='rounded-md bg-bone px-5 pt-9 pb-8 text-center text-[#151d4a] shadow-[0_18px_34px_-18px_rgb(0_0_0/0.65)] sm:px-10'>
             <h1 className='display text-4xl sm:text-5xl'>Admins only</h1>
             <p className='mt-4 text-lg'>
-              {email ? `${email} can’t confirm bookings. Sign out and sign in with the admin Google account.` : 'Sign in with the admin Google account to review this request.'}
+              {email ? `${email} isn’t an admin. Sign out and sign in with an admin email.` : 'Sign in with an admin email to review requests.'}
             </p>
             <a
               href={email ? `/api/auth/signout?callbackUrl=${encodeURIComponent(back)}` : `/login?callbackUrl=${encodeURIComponent(back)}`}
               className='btn mt-6 inline-flex bg-navy text-cream'
             >
-              {email ? 'Sign out' : 'Sign in with Google'}
+              {email ? 'Sign out' : 'Sign in'}
             </a>
           </div>
         </div>
@@ -88,7 +88,7 @@ export default async function ReviewBookingPage({ id, token }: { id?: string; to
 
 /** /reservations/review with no link: every request still waiting, each opening its review page, and "Decline all". Admin only. */
 async function RequestsPage() {
-  const pending = await getPendingBookings().catch(() => [])
+  const [pending, admins] = await Promise.all([getPendingBookings().catch(() => []), adminList()])
   return (
     <section className='section grain bg-paper pt-36'>
       <div className='wrap max-w-xl'>
@@ -116,6 +116,7 @@ async function RequestsPage() {
               <DeclineAllButton count={pending.length} />
             </>
           )}
+          <AdminList owners={admins.owners} added={admins.added} />
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import LoginPage from '@/src/sections/LoginPage'
-import { googleSignInEnabled } from '@/src/libs/auth'
+import { emailCodeEnabled } from '@/src/libs/emailCode'
 import {
   type LoginSearchParams,
   loginMetadata,
@@ -20,7 +20,7 @@ export default async function Page({
   return (
     <LoginPage
       locale='en'
-      googleEnabled={googleSignInEnabled}
+      codeEnabled={emailCodeEnabled()}
       userName={userName}
       {...state}
     />

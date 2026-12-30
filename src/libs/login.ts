@@ -4,13 +4,13 @@ import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { Locale, LoginError } from '@/src/content/site'
 import { localePath, login, t } from '@/src/content/site'
-import { authOptions, googleSignInEnabled } from './auth'
-import { baseMetadata, siteUrl } from './metadata'
+import { authOptions, signInEnabled } from './auth'
+import { baseMetadata, bookingUrl, siteUrl } from './metadata'
 
 /** Login pages are utility pages: never indexed (and left out of the sitemap). */
 export function loginMetadata(locale: Locale): Metadata {
   return {
-    ...baseMetadata(locale, '/login'),
+    ...baseMetadata(locale, '/login', bookingUrl),
     title: t(login.metaTitle, locale),
     robots: { index: false, follow: false }
   }
@@ -18,7 +18,7 @@ export function loginMetadata(locale: Locale): Metadata {
 
 /** Name of the signed-in guest, if any. Never throws (missing secret, Sanity down, …). */
 export async function loginUser(): Promise<string | null> {
-  if (!googleSignInEnabled) return null
+  if (!signInEnabled) return null
   try {
     const session = await getServerSession(authOptions)
     return session?.user ? session.user.name || session.user.email || '' : null
@@ -93,7 +93,7 @@ export function loginErrorKey(code: string | undefined): LoginError | null {
 async function allowedHosts() {
   const h = await headers()
   const hosts = [h.get('x-forwarded-host'), h.get('host')]
-  for (const base of [siteUrl, process.env.NEXTAUTH_URL]) {
+  for (const base of [siteUrl, bookingUrl, process.env.NEXTAUTH_URL]) {
     try {
       if (base) hosts.push(new URL(base).host)
     } catch {}

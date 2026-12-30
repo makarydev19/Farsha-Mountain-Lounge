@@ -116,3 +116,94 @@ export function SignOutButton({
     </button>
   )
 }
+
+/** Email sign-in: we email a 6-digit code, the guest types it in. */
+export function EmailCodeForm({ locale, callbackPath, enabled }: { locale: Locale; callbackPath: string; enabled: boolean }) {
+  const T = login.code
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [step, setStep] = useState<'email' | 'code'>('email')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function sendCode() {
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/login-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
+      const body = await res.json().catch(() => ({}))
+      if (body.ok) setStep('code')
+      else setError(t(body.error === 'wait' ? T.wait : body.error === 'bad_email' ? T.badEmail : T.failed, locale))
+    } catch {
+      setError(t(T.failed, locale))
+    }
+    setBusy(false)
+  }
+
+  async function check() {
+    setBusy(true)
+    setError(null)
+    const res = await signIn('email-code', { email, code, redirect: false }).catch(() => null)
+    if (res?.ok && !res.error) {
+      setSignedInHint(true)
+      window.location.href = callbackPath
+      return
+    }
+    setError(t(T.wrong, locale))
+    setBusy(false)
+  }
+
+  if (!enabled) return <p className='text-[0.95rem] leading-snug opacity-85'>{t(T.off, locale)}</p>
+  return (
+    <form
+      onSubmit={e => {
+        e.preventDefault()
+        if (step === 'email') sendCode()
+        else check()
+      }}
+    >
+      {step === 'email' ? (
+        <>
+          <label htmlFor='login-email' className='mb-1.5 block font-semibold'>{t(T.emailLabel, locale)}</label>
+          <input id='login-email' type='email' required autoComplete='email' value={email} onChange={e => setEmail(e.target.value)} className='field' dir='ltr' />
+        </>
+      ) : (
+        <>
+          <label htmlFor='login-code' className='mb-1.5 block font-semibold'>{t(T.codeLabel, locale)}</label>
+          <p className='mb-2 text-[0.92rem] opacity-80'>
+            {t(T.sentTo, locale)} <bdi className='font-semibold'>{email}</bdi>
+          </p>
+          <input
+            id='login-code'
+            inputMode='numeric'
+            autoComplete='one-time-code'
+            pattern='\d{6}'
+            maxLength={6}
+            required
+            value={code}
+            onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
+            className='field text-center text-2xl tracking-[0.4em]'
+            dir='ltr'
+          />
+        </>
+      )}
+      {error && <p className='mt-2 text-sm font-medium' role='alert'>{error}</p>}
+      <button type='submit' disabled={busy} aria-busy={busy || undefined} className='btn btn-accent mt-4 w-full disabled:opacity-60'>
+        {t(busy ? T.busy : step === 'email' ? T.send : T.verify, locale)}
+      </button>
+      {step === 'code' && (
+        <button
+          type='button'
+          className='mt-3 w-full text-center text-[0.92rem] underline underline-offset-4'
+          onClick={() => {
+            setStep('email')
+            setCode('')
+            setError(null)
+          }}
+        >
+          {t(T.again, locale)}
+        </button>
+      )}
+    </form>
+  )
+}

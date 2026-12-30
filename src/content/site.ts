@@ -462,8 +462,8 @@ export const login = {
   title: { en: 'Pull up a cushion.', ar: 'اتفضل، المكان مكانك.' },
   optional: { en: 'Signing in is optional. Come as you are.', ar: 'الدخول مش إجباري. تعالى زي ما انت.' },
   intro: {
-    en: 'Guests book sun beds and leave notes without an account. Sign in with Google only if you want us to remember you.',
-    ar: 'تقدر تحجز شيزلونج وتسيب كلمة من غير حساب. ادخل بجوجل بس لو عايزنا نفتكرك.'
+    en: 'Guests book sun beds without an account. Sign in with your email only if you want us to remember you.',
+    ar: 'تقدر تحجز شيزلونج من غير حساب. ادخل بإيميلك بس لو عايزنا نفتكرك.'
   },
   cardTitle: { en: 'Sign in, or walk right in', ar: 'ادخل بحسابك، أو اتفضل على طول' },
   or: { en: 'or', ar: 'أو' },
@@ -474,13 +474,27 @@ export const login = {
     ar: 'الدخول بجوجل واقف دلوقتي. تقدر تحجز وتسيب كلمة كضيف عادي.'
   },
   redirecting: { en: 'Taking you to Google…', ar: 'رايحين على جوجل…' },
+  code: {
+    emailLabel: { en: 'Your email', ar: 'إيميلك' },
+    send: { en: 'Send me a code', ar: 'ابعتلي كود' },
+    codeLabel: { en: 'The 6-digit code', ar: 'الكود (٦ أرقام)' },
+    sentTo: { en: 'We emailed it to', ar: 'بعتناه على' },
+    verify: { en: 'Sign in', ar: 'ادخل' },
+    busy: { en: 'One moment…', ar: 'لحظة…' },
+    again: { en: 'Use another email or get a new code', ar: 'إيميل تاني أو كود جديد' },
+    wrong: { en: 'That code is wrong or expired. Check it, or get a new one.', ar: 'الكود غلط أو خلص وقته. راجعه أو اطلب كود جديد.' },
+    wait: { en: 'A code was just sent. Wait a minute, then try again.', ar: 'لسه باعتين كود. استنى دقيقة وجرّب تاني.' },
+    badEmail: { en: 'That email doesn’t look right.', ar: 'الإيميل ده مش مظبوط.' },
+    failed: { en: 'We couldn’t send the code. Try again in a moment.', ar: 'مقدرناش نبعت الكود. جرّب تاني كمان شوية.' },
+    off: { en: 'Email sign-in is resting for now. You can still book as a guest.', ar: 'الدخول بالإيميل واقف دلوقتي. تقدر تحجز كضيف عادي.' }
+  },
   whyTitle: { en: 'Why sign in?', ar: 'ليه تدخل بحسابك؟' },
   perks: [
     { en: 'Book faster next time: your name and email are already there.', ar: 'حجز أسرع المرة الجاية: اسمك وإيميلك جاهزين.' },
     { en: 'Leave a note on the guest wall under your own name.', ar: 'سيب كلمة على حيطة الضيوف باسمك.' },
     {
-      en: 'We only see your name, email and photo from Google, and we never post anything.',
-      ar: 'بنشوف اسمك وإيميلك وصورتك من جوجل بس، ومش هننشر أي حاجة باسمك.'
+      en: 'We only keep your email, and we never post anything.',
+      ar: 'بنحتفظ بإيميلك بس، ومش هننشر أي حاجة باسمك.'
     }
   ] as L[],
   signedInAs: { en: 'You are signed in as', ar: 'انت داخل باسم' },
@@ -504,8 +518,8 @@ export const login = {
       ar: 'الدخول مش متاح دلوقتي، والغلط عندنا مش عندك. تقدر تكمّل كضيف.'
     },
     generic: {
-      en: 'Google sign-in didn’t go through. Please try again, or carry on as a guest.',
-      ar: 'الدخول بجوجل مكملش. جرّب تاني أو كمّل كضيف.'
+      en: 'Sign-in didn’t go through. Please try again, or carry on as a guest.',
+      ar: 'الدخول مكملش. جرّب تاني أو كمّل كضيف.'
     }
   } satisfies Record<LoginError, L>,
   photoDay: {

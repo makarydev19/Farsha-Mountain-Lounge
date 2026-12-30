@@ -255,18 +255,20 @@ test('siteRoute: booking host, main host, Arabic off', () => {
   assert.deepEqual(r(B, '/'), { type: 'rewrite', path: '/reservations' })
   assert.deepEqual(r(B, '/reservations/ticket'), { type: 'next' })
   assert.deepEqual(r(B, '/walk'), { type: 'redirect', url: 'https://farsha-booking.vercel.app/' })
-  assert.deepEqual(r(B, '/studio/bookings'), { type: 'redirect', url: 'https://farsha-mountain-lounge.vercel.app/studio/bookings' })
+  assert.deepEqual(r(B, '/studio/bookings'), { type: 'next' })
+  assert.deepEqual(r(B, '/login', { search: '?callbackUrl=x' }), { type: 'next' })
+  assert.deepEqual(r(B, '/reservations/review', { search: '?b=1&t=2' }), { type: 'next' })
   assert.deepEqual(r(B, '/ar/reservations/cancel', { search: '?b=1&t=2' }), { type: 'redirect', url: 'https://farsha-booking.vercel.app/reservations/cancel?b=1&t=2' })
-  // main site, phase 1
-  assert.deepEqual(r(M, '/'), { type: 'rewrite', path: '/coming-soon' })
-  assert.deepEqual(r(M, '/studio'), { type: 'next' })
-  assert.deepEqual(r(M, '/login'), { type: 'next' })
-  assert.deepEqual(r(M, '/anything'), { type: 'redirect', url: '/' })
-  assert.deepEqual(r(M, '/ar'), { type: 'redirect', url: '/' })
-  // admin review is served on the main host (Google sign-in), also from old booking-host links
-  assert.deepEqual(r(M, '/reservations/review', { search: '?b=1' }), { type: 'next' })
-  assert.deepEqual(r(B, '/reservations/review', { search: '?b=1&t=2' }), { type: 'redirect', url: 'https://farsha-mountain-lounge.vercel.app/reservations/review?b=1&t=2' })
+  // main site is off: everything goes to the booking site
+  assert.deepEqual(r(M, '/'), { type: 'redirect', url: 'https://farsha-booking.vercel.app/' })
+  assert.deepEqual(r(M, '/studio'), { type: 'redirect', url: 'https://farsha-booking.vercel.app/studio' })
+  assert.deepEqual(r(M, '/reservations/review', { search: '?b=1&t=2' }), { type: 'redirect', url: 'https://farsha-booking.vercel.app/reservations/review?b=1&t=2' })
   assert.deepEqual(r(M, '/reservations'), { type: 'redirect', url: 'https://farsha-booking.vercel.app/' })
+  // previews and localhost: coming soon
+  const P = 'localhost:3000'
+  assert.deepEqual(r(P, '/'), { type: 'rewrite', path: '/coming-soon' })
+  assert.deepEqual(r(P, '/login'), { type: 'next' })
+  assert.deepEqual(r(P, '/anything'), { type: 'redirect', url: '/' })
   // previews keep reservations testable; phase 2 opens the main site
   assert.deepEqual(r('farsha-git-x.vercel.app', '/reservations'), { type: 'next' })
   assert.deepEqual(r(M, '/', { mainOpen: true }), { type: 'next' })

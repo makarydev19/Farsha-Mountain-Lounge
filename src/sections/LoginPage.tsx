@@ -6,7 +6,7 @@ import MotionRoot from '../components/motion/MotionRoot'
 import SectionLabel from '../components/ui/SectionLabel'
 import { ArrowIcon, ClockIcon, StarIcon } from '../components/ui/Icons'
 import {
-  GoogleSignInButton,
+  EmailCodeForm,
   SignedInHint,
   SignOutButton
 } from '../components/auth/AuthButtons'
@@ -34,25 +34,24 @@ function EyeIcon(p: React.SVGProps<SVGSVGElement>) {
 const perkIcons = [ClockIcon, StarIcon, EyeIcon]
 
 /**
- * Optional guest sign-in: Google (next-auth) or "Continue as guest". The card hangs from a nail
+ * Optional sign-in: a code emailed to any address (next-auth "email-code") or "Continue as guest". The card hangs from a nail
  * over a Day (beach) or Night (lantern cliff) photo; the dark photo band keeps the header readable.
  */
 export default function LoginPage({
   locale,
-  googleEnabled,
+  codeEnabled,
   callbackPath,
   guestHref,
   error,
   userName
 }: {
   locale: Locale
-  googleEnabled: boolean
+  codeEnabled: boolean
   callbackPath: string
   guestHref: string
   error: LoginError | null
   userName: string | null
 }) {
-  const offId = 'google-unavailable'
   return (
     <>
       <section
@@ -166,20 +165,7 @@ export default function LoginPage({
               ) : (
                 <>
                   <div className='mt-6'>
-                    <GoogleSignInButton
-                      locale={locale}
-                      callbackPath={callbackPath}
-                      enabled={googleEnabled}
-                      describedBy={googleEnabled ? undefined : offId}
-                    />
-                    {!googleEnabled && (
-                      <p
-                        id={offId}
-                        className='mt-2.5 text-[0.92rem] leading-snug opacity-85'
-                      >
-                        {t(login.googleOff, locale)}
-                      </p>
-                    )}
+                    <EmailCodeForm locale={locale} callbackPath={callbackPath} enabled={codeEnabled} />
                   </div>
 
                   <div className='my-5 flex items-center gap-4' aria-hidden>

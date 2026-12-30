@@ -27,11 +27,22 @@ export const bookingConfigured = () => Boolean(sanityWriteClient)
 /** Online booking is "coming soon" until BOOKING_OPEN=true is set in Vercel (then redeploy). */
 export const bookingOpen = () => process.env.BOOKING_OPEN?.trim() === 'true'
 
-/** The signed-in Google account, and whether it may confirm / decline requests (BOOKING_ADMIN_EMAILS in Vercel). */
+/** Admins: the owners in BOOKING_ADMIN_EMAILS (Vercel, can't be removed here) plus the ones added on the Requests page (Sanity doc `bookingAdmins`). */
+export async function adminList(): Promise<{ owners: string[]; added: string[] }> {
+  const owners = (process.env.BOOKING_ADMIN_EMAILS ?? '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean)
+  const added = sanityWriteClient
+    ? ((await sanityWriteClient.fetch<string[] | null>(`*[_id == "bookingAdmins"][0].emails`, {}, { cache: 'no-store' }).catch(() => null)) ?? [])
+    : []
+  return { owners, added: added.filter(e => !owners.includes(e)) }
+}
+
+/** The signed-in account, and whether it may confirm / decline requests and add admins. */
 export async function bookingAdmin(): Promise<{ email: string | null; admin: boolean }> {
   const session = await getServerSession(authOptions).catch(() => null)
   const email = session?.user?.email ?? null
-  return { email, admin: isAdminEmail(email, process.env.BOOKING_ADMIN_EMAILS) }
+  if (!email) return { email, admin: false }
+  const { owners, added } = await adminList()
+  return { email, admin: isAdminEmail(email, [...owners, ...added].join(',')) }
 }
 
 const NO_STORE = { cache: 'no-store' as const }

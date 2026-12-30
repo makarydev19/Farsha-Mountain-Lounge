@@ -1,6 +1,8 @@
 import type { NextAuthOptions } from 'next-auth'
 import { SanityAdapter } from 'next-auth-sanity'
 import GoogleProvider from 'next-auth/providers/google'
+import CredentialsProvider from 'next-auth/providers/credentials'
+import { checkLoginCode } from './emailCode'
 
 import { sanityWriteClient } from './sanity'
 
@@ -12,15 +14,34 @@ export const googleSignInEnabled = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.NEXTAUTH_SECRET
 )
 
+/** Any email signs in with a code sent to it (see emailCode.ts). Needs only the next-auth secret here. */
+export const signInEnabled = Boolean(process.env.NEXTAUTH_SECRET)
+
 export const authOptions: NextAuthOptions = {
-  providers: googleSignInEnabled
-    ? [
-        GoogleProvider({
-          clientId: process.env.GOOGLE_CLIENT_ID as string,
-          clientSecret: process.env.GOOGLE_CLIENT_SECRET as string
-        })
-      ]
-    : [],
+  providers: [
+    ...(signInEnabled
+      ? [
+          CredentialsProvider({
+            id: 'email-code',
+            name: 'Email code',
+            credentials: { email: { type: 'email' }, code: { type: 'text' } },
+            authorize: async c => {
+              const email = c?.email?.trim().toLowerCase()
+              if (!email || !c?.code || !(await checkLoginCode(email, c.code.trim()))) return null
+              return { id: email, email, name: email }
+            }
+          })
+        ]
+      : []),
+    ...(googleSignInEnabled
+      ? [
+          GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID as string,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string
+          })
+        ]
+      : [])
+  ],
   // Our own bilingual page replaces next-auth's default sign-in and error screens.
   // next-auth appends ?callbackUrl= / ?error=; /login forwards to /ar/login when the guest came from /ar.
   pages: {
