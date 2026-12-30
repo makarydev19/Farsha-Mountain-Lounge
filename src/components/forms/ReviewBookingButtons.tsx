@@ -203,7 +203,8 @@ export function CloseDateForm() {
   return (
     <div className='mt-6'>
       <label htmlFor='close-date' className='mb-1.5 block font-semibold'>Close or open another day</label>
-      <input id='close-date' type='date' value={date} onChange={e => setDate(e.target.value)} className='field' />
+      {/* iOS Safari gives date inputs a fixed native width: reset it so the field fits the card. */}
+      <input id='close-date' type='date' value={date} onChange={e => setDate(e.target.value)} className='field block w-full min-w-0 max-w-full appearance-none text-start' />
       <div className='mt-3 flex gap-3'>
         <button type='button' disabled={!date || state.busy} onClick={() => send(true)} className='btn flex-1 bg-[#b42318] text-cream disabled:opacity-60'>Close day</button>
         <button type='button' disabled={!date || state.busy} onClick={() => send(false)} className='btn flex-1 border-2 border-[#151d4a]/25 disabled:opacity-60'>Open day</button>
